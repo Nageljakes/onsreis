@@ -163,6 +163,8 @@ export const af: Dict = {
   },
   tools: {
     title: 'Hulpmiddels',
+    canI: 'Mag ek…?',
+    canIDesc: 'Kos, drinkgoed, medisyne & meer — plus ’n Mite-of-feit-speletjie',
     vitals: 'Simptome & lesings',
     vitalsDesc: 'Gewig, bloeddruk, gemoed & simptome',
     kicks: 'Skoptellertjie',

@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react';
-import { CalendarHeart, ChevronLeft, ChevronRight, Footprints, HeartPulse, ListChecks, Timer } from 'lucide-react';
+import { CalendarHeart, ChevronLeft, ChevronRight, Footprints, HeartPulse, ListChecks, ShieldQuestion, Timer } from 'lucide-react';
 import { IconButton, PageHeading } from '../../components/ui';
 import type { Tab } from '../../lib/router';
 import { useSettings } from '../../state/SettingsContext';
 import { Appointments } from './Appointments';
+import { CanI } from './canI/CanI';
 import { Checklists } from './Checklists';
 import { ContractionTimer } from './ContractionTimer';
 import { KickCounter } from './KickCounter';
 import { Vitals } from './Vitals';
 
-type ToolId = 'vitals' | 'kicks' | 'contractions' | 'appointments' | 'checklists';
-const TOOL_IDS: ToolId[] = ['vitals', 'kicks', 'contractions', 'appointments', 'checklists'];
+type ToolId = 'canI' | 'vitals' | 'kicks' | 'contractions' | 'appointments' | 'checklists';
+const TOOL_IDS: ToolId[] = ['canI', 'vitals', 'kicks', 'contractions', 'appointments', 'checklists'];
 
 const ICONS: Record<ToolId, ReactNode> = {
+  canI: <ShieldQuestion aria-hidden="true" />,
   vitals: <HeartPulse aria-hidden="true" />,
   kicks: <Footprints aria-hidden="true" />,
   contractions: <Timer aria-hidden="true" />,
@@ -26,6 +28,7 @@ export function Tools({ sub, navigate }: { sub?: string; navigate: (tab: Tab, su
   const { t } = useSettings();
 
   const meta: Record<ToolId, { title: string; desc: string }> = {
+    canI: { title: t.tools.canI, desc: t.tools.canIDesc },
     vitals: { title: t.tools.vitals, desc: t.tools.vitalsDesc },
     kicks: { title: t.tools.kicks, desc: t.tools.kicksDesc },
     contractions: { title: t.tools.contractions, desc: t.tools.contractionsDesc },
@@ -45,6 +48,7 @@ export function Tools({ sub, navigate }: { sub?: string; navigate: (tab: Tab, su
             <h1 className="text-[1.6rem] font-semibold">{meta[sub].title}</h1>
           </div>
         </div>
+        {sub === 'canI' && <CanI />}
         {sub === 'vitals' && <Vitals />}
         {sub === 'kicks' && <KickCounter />}
         {sub === 'contractions' && <ContractionTimer />}

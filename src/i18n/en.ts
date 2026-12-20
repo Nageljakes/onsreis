@@ -161,6 +161,8 @@ export const en = {
   },
   tools: {
     title: 'Tools',
+    canI: 'Can I…?',
+    canIDesc: 'Food, drinks, meds & more — plus a Myth-or-Fact game',
     vitals: 'Symptoms & vitals',
     vitalsDesc: 'Weight, blood pressure, mood & symptoms',
     kicks: 'Kick counter',

@@ -106,6 +106,8 @@ export interface DailyLog {
   date: string;
   water: number;
   supplements: Record<SupplementId, boolean>;
+  /** Caffeine drinks logged today (mg per entry, epoch ms). Optional so older backups still load. */
+  caffeine?: { id: string; mg: number; at: number }[];
 }
 
 export type SupplementId = 'folic' | 'iron' | 'calcium' | 'vitd';
