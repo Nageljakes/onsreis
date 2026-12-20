@@ -11,7 +11,7 @@ export function Onboarding() {
   const { settings, update, t, lang, locale } = useSettings();
   const [name, setName] = useState(settings.name || 'Claudia');
   const [method, setMethod] = useState<DatingMethod>(settings.datingMethod);
-  const [date, setDate] = useState(method === 'lmp' ? settings.lmp ?? '' : settings.edd ?? '');
+  const [date, setDate] = useState(method === 'lmp' ? settings.lmp ?? '2026-11-10' : settings.edd ?? '');
   const ids = { name: useId(), date: useId() };
 
   const dates = method === 'lmp' ? { datingMethod: method, lmp: date || undefined } : { datingMethod: method, edd: date || undefined };

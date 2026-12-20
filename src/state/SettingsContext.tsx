@@ -8,11 +8,56 @@ export const DEFAULT_SETTINGS: Settings = {
   id: 'settings',
   name: 'Claudia',
   datingMethod: 'lmp',
+  lmp: '2026-11-10',
   lang: 'en',
   theme: 'system',
-  onboarded: false,
+  onboarded: true,
   waterGoal: 8,
 };
+
+export const SETTINGS_STORAGE_KEY = 'sunbloom-settings-v1';
+const COLOR_SCHEME_KEY = 'sunbloom-color-scheme';
+
+function normalizeSettings(raw?: Partial<Settings> | null): Settings {
+  if (!raw || typeof raw !== 'object') return DEFAULT_SETTINGS;
+  const hasDates = Boolean(raw.lmp || raw.edd);
+  return {
+    ...DEFAULT_SETTINGS,
+    ...raw,
+    id: 'settings',
+    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : DEFAULT_SETTINGS.name,
+    datingMethod: raw.datingMethod === 'edd' ? 'edd' : 'lmp',
+    lmp: hasDates ? raw.lmp : DEFAULT_SETTINGS.lmp,
+    edd: hasDates ? raw.edd : undefined,
+    onboarded: hasDates ? (raw.onboarded ?? true) : true,
+  };
+}
+
+export function readCachedSettings(): Settings | null {
+  try {
+    const text = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!text) return null;
+    return normalizeSettings(JSON.parse(text) as Partial<Settings>);
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedSettings(s: Settings): void {
+  try {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(s));
+  } catch {
+    /* storage blocked (e.g. strict WebView) */
+  }
+}
+
+export function clearCachedSettings(): void {
+  try {
+    localStorage.removeItem(SETTINGS_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 
 interface Ctx {
   settings: Settings;
@@ -27,8 +72,6 @@ interface Ctx {
 }
 
 const SettingsContext = createContext<Ctx | null>(null);
-
-const COLOR_SCHEME_KEY = 'sunbloom-color-scheme';
 
 function applyTheme(theme: ThemePref) {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
@@ -49,16 +92,27 @@ function applyTheme(theme: ThemePref) {
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
-  const [ready, setReady] = useState(false);
+  const [initial] = useState<Settings | null>(() => readCachedSettings());
+  const [settings, setSettings] = useState<Settings>(initial ?? DEFAULT_SETTINGS);
+  const [ready, setReady] = useState<boolean>(initial !== null);
   const current = useRef(settings);
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      const s = await getOne('settings', 'settings');
+      const cached = readCachedSettings();
+      let fromDb: Settings | undefined;
+      try {
+        fromDb = await getOne('settings', 'settings');
+      } catch {
+        /* IndexedDB unavailable or blocked — fall back to localStorage / defaults */
+      }
       if (!alive) return;
-      const next = s ? { ...DEFAULT_SETTINGS, ...s } : DEFAULT_SETTINGS;
+      const next = fromDb ? normalizeSettings(fromDb) : cached ?? DEFAULT_SETTINGS;
+      writeCachedSettings(next);
+      if (!fromDb && cached) {
+        put('settings', next).catch(() => undefined);
+      }
       current.current = next;
       setSettings(next);
       setReady(true);
@@ -81,10 +135,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings.lang]);
 
   const update = useCallback(async (patch: Partial<Settings>) => {
-    const next = { ...current.current, ...patch };
+    const next = normalizeSettings({ ...current.current, ...patch });
     current.current = next;
+    writeCachedSettings(next);
     setSettings(next);
-    await put('settings', next);
+    try {
+      await put('settings', next);
+    } catch {
+      /* localStorage mirror already holds the update */
+    }
   }, []);
 
   const value = useMemo<Ctx>(() => {

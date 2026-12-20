@@ -1,5 +1,6 @@
 import { STORES, getDB, notify, type StoreName } from './db';
-import type { Photo } from '../types';
+import { clearCachedSettings, writeCachedSettings } from '../state/SettingsContext';
+import type { Photo, Settings } from '../types';
 
 export const BACKUP_FORMAT = 'sunbloom-backup';
 export const BACKUP_VERSION = 1;
@@ -122,12 +123,16 @@ export async function importBackup(text: string): Promise<number> {
     }
   }
   await tx.done;
+  const importedSettings = (parsed.stores.settings as Settings[] | undefined)?.find((s) => s?.id === 'settings');
+  if (importedSettings) writeCachedSettings(importedSettings);
+  else clearCachedSettings();
   STORES.forEach(notify);
   return count;
 }
 
 /** Wipe everything (used by "Start fresh" in Settings). */
 export async function wipeAll(): Promise<void> {
+  clearCachedSettings();
   const db = await getDB();
   const tx = db.transaction(STORES, 'readwrite');
   await Promise.all([...STORES.map((s) => tx.objectStore(s).clear()), tx.done]);

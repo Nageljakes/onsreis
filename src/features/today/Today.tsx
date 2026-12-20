@@ -5,6 +5,7 @@ import { useRecord } from '../../db/hooks';
 import { put } from '../../db/db';
 import { Button, Card, CardTitle, Chip, IconButton, cx } from '../../components/ui';
 import { PetalConfetti } from '../../components/ui/PetalConfetti';
+import { InstallHint } from '../../components/ui/InstallHint';
 import { BabySizeArt } from '../../components/art/BabySizeArt';
 import { GrowingSunflower, stageForWeek } from '../../components/art/GrowingSunflower';
 import { getStatus, MAX_WEEK, MIN_WEEK, todayISO, trimesterFor, type PregnancyStatus } from '../../lib/pregnancy';
@@ -30,6 +31,8 @@ export function Today({ navigate }: { navigate: Nav }) {
           {greet}, <span className="text-gold">{settings.name || 'Claudia'}</span>
         </h1>
       </div>
+
+      <InstallHint />
 
       {status ? (
         <>
