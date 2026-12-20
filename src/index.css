@@ -1,0 +1,401 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Sunbloom design tokens
+   Light = "Sunlit Garden", Dark = "Evening Garden".
+   Colours use light-dark() so the <meta name="color-scheme"> override
+   (set from Settings) flows through the whole cascade.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  --c-canvas: light-dark(#fffdf7, #1e1b18);
+  --c-card: light-dark(#fbf7ee, #282420);
+  --c-card-2: light-dark(#f5eedf, #322d27);
+  --c-line: light-dark(#ece2cf, #3d372f);
+  --c-ink: light-dark(#362b22, #f3ebdd);
+  --c-muted: light-dark(#786b5e, #b9ac9b);
+  --c-gold: light-dark(#e5a00d, #f4c430);
+  --c-gold-bright: light-dark(#f2b705, #f4c430);
+  --c-gold-soft: light-dark(#fcefc8, #3d3320);
+  --c-on-gold: #2a2019;
+  --c-sage: light-dark(#5c7a58, #93b28c);
+  --c-sage-soft: light-dark(#e6eee2, #263024);
+  --c-danger: light-dark(#a63d28, #f29a84);
+  --c-danger-soft: light-dark(#fbe9e3, #3a2420);
+  --c-glass: light-dark(rgb(255 253 247 / 0.78), rgb(30 27 24 / 0.78));
+  --c-shadow: light-dark(rgb(54 43 34 / 0.08), rgb(0 0 0 / 0.35));
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --tabbar-h: 4.25rem;
+}
+
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-card: var(--c-card);
+  --color-card-2: var(--c-card-2);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-gold: var(--c-gold);
+  --color-gold-bright: var(--c-gold-bright);
+  --color-gold-soft: var(--c-gold-soft);
+  --color-on-gold: var(--c-on-gold);
+  --color-sage: var(--c-sage);
+  --color-sage-soft: var(--c-sage-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --shadow-soft: 0 1px 2px var(--c-shadow), 0 8px 24px -12px var(--c-shadow);
+  --shadow-lift: 0 2px 4px var(--c-shadow), 0 18px 40px -18px var(--c-shadow);
+
+  --animate-ripple: ripple 700ms ease-out forwards;
+  --animate-breathe: breathe 4s ease-in-out infinite;
+  --animate-rise: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-sway: sway 6s ease-in-out infinite;
+}
+
+/* `dark:` variant follows the system unless pinned via the meta override. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name='color-scheme'][content='light'])) *) {
+      @slot;
+    }
+  }
+  &:where(:root:has(> head > meta[name='color-scheme'][content='dark']) *) {
+    @slot;
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.86);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 360deg));
+    opacity: 0.9;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--c-canvas);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: calc(var(--safe-top) + 4rem);
+    scroll-padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 1rem);
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--c-canvas);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+    accent-color: var(--c-gold);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+  img,
+  svg,
+  video {
+    max-inline-size: 100%;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--c-gold);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 1rem; /* ≥16px prevents iOS zoom-on-focus */
+    color: inherit;
+  }
+  ::placeholder {
+    color: var(--c-muted);
+    opacity: 0.8;
+  }
+  dialog {
+    color: var(--c-ink);
+  }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgb(30 27 24 / 0.45);
+    backdrop-filter: blur(3px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-soft);
+  }
+  /* Faint paper grain gives linen cards texture without imagery. */
+  .linen {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgb(242 183 5 / 0.06), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgb(92 122 88 / 0.06), transparent 45%);
+  }
+  .field {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 0.875rem;
+    border: 1px solid var(--c-line);
+    background: var(--c-canvas);
+    padding: 0.625rem 0.875rem;
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--c-gold);
+    box-shadow: 0 0 0 3px rgb(229 160 13 / 0.22);
+  }
+  textarea.field {
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--c-muted);
+    margin-bottom: 0.375rem;
+    letter-spacing: 0.01em;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-sage);
+  }
+  .glass {
+    background: var(--c-glass);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    backdrop-filter: saturate(160%) blur(18px);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Week scrubber slider */
+  .scrubber {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    background: transparent;
+  }
+  .scrubber::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--c-gold) 0 var(--fill, 0%),
+      var(--c-line) var(--fill, 0%) 100%
+    );
+  }
+  .scrubber::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--c-line);
+  }
+  .scrubber::-moz-range-progress {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--c-gold);
+  }
+  .scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #362b22 0 38%, #f2b705 40% 100%);
+    border: 3px solid var(--c-canvas);
+    box-shadow: var(--shadow-lift);
+  }
+  .scrubber::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #362b22 0 38%, #f2b705 40% 100%);
+    border: 3px solid var(--c-canvas);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .petal {
+    position: fixed;
+    top: 0;
+    width: 14px;
+    height: 22px;
+    border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+    background: linear-gradient(160deg, #f2b705, #e5a00d);
+    pointer-events: none;
+    z-index: 60;
+    animation: petal-fall var(--dur, 2.6s) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .petal {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Print: only the Clinic / Doctor Summary Sheet is printed.
+   ------------------------------------------------------------------ */
+.print-only {
+  display: none;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    display: block !important;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    font-size: 10.5pt;
+    line-height: 1.4;
+    color: #000;
+  }
+  .print-sheet h1 {
+    font-size: 18pt;
+  }
+  .print-sheet h2 {
+    font-size: 12pt;
+    margin-top: 10pt;
+    border-bottom: 1px solid #999;
+    padding-bottom: 2pt;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    border: 1px solid #bbb;
+    padding: 3pt 5pt;
+    text-align: left;
+    vertical-align: top;
+  }
+  .print-sheet section {
+    break-inside: avoid;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

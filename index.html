@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('sunbloom-color-scheme');
+        if (s === 'light' || s === 'dark') document.querySelector('meta[name="color-scheme"]').content = s;
+      } catch (e) {}
+    </script>
+    <title>Sunbloom — Claudia's Pregnancy Companion</title>
+    <meta name="description" content="A warm, private, offline-first pregnancy companion: week-by-week guide, kick counter, contraction timer, journal and Pretoria maternity directory." />
+    <meta name="theme-color" content="#FFFDF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1E1B18" media="(prefers-color-scheme: dark)" />
+
+    <!-- iOS Home Screen web app -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Sunbloom" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Sunbloom needs JavaScript enabled to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
