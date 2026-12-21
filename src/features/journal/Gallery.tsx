@@ -3,6 +3,7 @@ import { ImagePlus } from 'lucide-react';
 import { CardTitle, EmptyState } from '../../components/ui';
 import { useCollection } from '../../db/hooks';
 import { fmtDate } from '../../lib/format';
+import { resolveWeekDay } from '../../lib/pregnancy';
 import { useSettings } from '../../state/SettingsContext';
 import type { Photo } from '../../types';
 import { byCreatedAsc, kindLabel, savePhotoFromFile, type PhotoKind } from './photos';
@@ -24,15 +25,16 @@ export function Gallery() {
   const groups = useMemo<Group[]>(() => {
     const map = new Map<number | null, Photo[]>();
     for (const p of items) {
-      const list = map.get(p.week);
+      const w = resolveWeekDay(settings, p.createdAt, p.week)?.week ?? null;
+      const list = map.get(w);
       if (list) list.push(p);
-      else map.set(p.week, [p]);
+      else map.set(w, [p]);
     }
     // Weeks ascending; undated photos last. Within a week, items are already oldest first.
     return [...map.entries()]
       .sort(([a], [b]) => (a == null ? 1 : b == null ? -1 : a - b))
       .map(([week, photos]) => ({ week, photos }));
-  }, [items]);
+  }, [items, settings]);
 
   const ordered = useMemo(() => groups.flatMap((g) => g.photos), [groups]);
 

@@ -4,7 +4,7 @@ import { Badge, Button, Chip, Sheet } from '../../components/ui';
 import { JOURNAL_PROMPTS } from '../../data/content';
 import { put, remove, uid } from '../../db/db';
 import { fmtDate } from '../../lib/format';
-import { weekDayAt } from '../../lib/pregnancy';
+import { resolveWeekDay, weekDayAt } from '../../lib/pregnancy';
 import { useSettings } from '../../state/SettingsContext';
 import type { JournalEntry, Photo } from '../../types';
 import { deletePhotoEverywhere, deletePhotos, kindLabel, savePhotoFromFile, type PhotoKind } from './photos';
@@ -27,9 +27,12 @@ export function EntryEditor({
   const { t, L, settings, locale } = useSettings();
   const isNew = !entry;
 
-  // Identity + auto week tag are fixed at creation time; stored values are kept on edit.
+  // Identity is fixed at creation time; week/day resolves against current Settings.
   const [meta] = useState(() => {
-    if (entry) return { id: entry.id, createdAt: entry.createdAt, week: entry.week, day: entry.day };
+    if (entry) {
+      const wd = resolveWeekDay(settings, entry.createdAt, entry.week, entry.day);
+      return { id: entry.id, createdAt: entry.createdAt, week: wd?.week ?? entry.week, day: wd?.day ?? entry.day };
+    }
     const now = new Date();
     const wd = weekDayAt(settings, now);
     return { id: uid(), createdAt: now.toISOString(), week: wd?.week ?? null, day: wd?.day ?? null };

@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Download, Info, Minus, Moon, Palette, Plus, Printer, RotateCcw, Sun, SunMoon, Trash2, Upload, User, WifiOff } from 'lucide-react';
+import { ArrowLeft, Check, Download, Info, Minus, Moon, Palette, Plus, Printer, RotateCcw, Sun, SunMoon, Trash2, Upload, User, WifiOff } from 'lucide-react';
 import { useSettings } from '../../state/SettingsContext';
 import { Button, Card, CardTitle, IconButton, PageHeading, Segmented, cx } from '../../components/ui';
 import { importBackup, shareOrDownloadBackup, wipeAll } from '../../db/backup';
-import { getStatus, isPlausible, todayISO } from '../../lib/pregnancy';
+import { getStatus, isPlausible, isValidISODate, syncPregnancyDates, todayISO } from '../../lib/pregnancy';
 import { fmtDate } from '../../lib/format';
 import type { Tab } from '../../lib/router';
 import type { DatingMethod, Lang, ThemePref } from '../../types';
@@ -36,26 +36,60 @@ export function SettingsPage({ navigate }: { navigate: Nav }) {
 
 function ProfileCard() {
   const { settings, update, t, locale } = useSettings();
-  const ids = { name: useId(), date: useId(), water: useId() };
+  const ids = { name: useId(), date: useId(), dateStatus: useId(), water: useId() };
+  const dateInputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(settings.name);
   const [method, setMethod] = useState<DatingMethod>(settings.datingMethod);
   const [date, setDate] = useState((settings.datingMethod === 'lmp' ? settings.lmp : settings.edd) ?? '');
 
   useEffect(() => setName(settings.name), [settings.name]);
   useEffect(() => {
+    const cleared = !settings.lmp && !settings.edd;
     setMethod(settings.datingMethod);
-    setDate((settings.datingMethod === 'lmp' ? settings.lmp : settings.edd) ?? '');
+    if (cleared || document.activeElement !== dateInputRef.current) {
+      setDate((settings.datingMethod === 'lmp' ? settings.lmp : settings.edd) ?? '');
+    }
   }, [settings.datingMethod, settings.lmp, settings.edd]);
 
+  const storedFor = (m: DatingMethod) => (m === 'lmp' ? settings.lmp : settings.edd) ?? '';
   const candidate = method === 'lmp' ? { datingMethod: method, lmp: date || undefined } : { datingMethod: method, edd: date || undefined };
-  const plausible = date ? isPlausible(candidate) : false;
-  const status = date && plausible ? getStatus(candidate) : null;
-  const savedDate = (settings.datingMethod === 'lmp' ? settings.lmp : settings.edd) ?? '';
-  const dirty = method !== settings.datingMethod || date !== savedDate;
+  const plausible = isValidISODate(date) && isPlausible(candidate);
+  const status = plausible ? getStatus(candidate) : null;
+  const hasSavedDates = Boolean(settings.lmp || settings.edd);
+  const invalidDate = Boolean(date) && !plausible;
 
-  const saveDates = () => {
-    if (!plausible) return;
-    update(method === 'lmp' ? { datingMethod: 'lmp', lmp: date } : { datingMethod: 'edd', edd: date });
+  const handleMethodChange = (m: DatingMethod) => {
+    let nextDate = '';
+    if (isValidISODate(date) && isPlausible(candidate)) {
+      const synced = syncPregnancyDates(
+        method,
+        method === 'lmp' ? date : undefined,
+        method === 'edd' ? date : undefined,
+      );
+      nextDate = (m === 'lmp' ? synced.lmp : synced.edd) ?? '';
+    } else {
+      nextDate = storedFor(m);
+    }
+    setMethod(m);
+    setDate(nextDate);
+    const nextCandidate = m === 'lmp' ? { datingMethod: m, lmp: nextDate || undefined } : { datingMethod: m, edd: nextDate || undefined };
+    if (isValidISODate(nextDate) && isPlausible(nextCandidate)) {
+      void update(m === 'lmp' ? { datingMethod: 'lmp', lmp: nextDate } : { datingMethod: 'edd', edd: nextDate });
+    }
+  };
+
+  const handleDateChange = (val: string) => {
+    setDate(val);
+    if (!isValidISODate(val)) return;
+    const nextCandidate = method === 'lmp' ? { datingMethod: method, lmp: val } : { datingMethod: method, edd: val };
+    if (isPlausible(nextCandidate)) {
+      void update(method === 'lmp' ? { datingMethod: 'lmp', lmp: val } : { datingMethod: 'edd', edd: val });
+    }
+  };
+
+  const clearDates = () => {
+    setDate('');
+    void update({ lmp: undefined, edd: undefined });
   };
 
   return (
@@ -73,14 +107,22 @@ function ProfileCard() {
         onBlur={() => update({ name: name.trim() || 'Claudia' })}
       />
 
-      <p className="label mt-5">{t.settings.dates}</p>
+      <div className="mt-5 flex items-center justify-between gap-2">
+        <p className="label mb-0">{t.settings.dates}</p>
+        {hasSavedDates && (
+          <button
+            type="button"
+            onClick={clearDates}
+            className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-sm font-semibold text-muted transition hover:bg-card-2 hover:text-danger active:scale-[0.98]"
+          >
+            {t.settings.clearDates}
+          </button>
+        )}
+      </div>
       <Segmented<DatingMethod>
         label={t.onboarding.methodLabel}
         value={method}
-        onChange={(m) => {
-          setMethod(m);
-          setDate((m === 'lmp' ? settings.lmp : settings.edd) ?? '');
-        }}
+        onChange={handleMethodChange}
         options={[
           { value: 'lmp', label: 'LMP' },
           { value: 'edd', label: 'EDD' },
@@ -90,22 +132,28 @@ function ProfileCard() {
         {method === 'lmp' ? t.onboarding.lmpLabel : t.onboarding.eddLabel}
       </label>
       <input
+        ref={dateInputRef}
         id={ids.date}
         type="date"
         className="field"
         value={date}
         max={method === 'lmp' ? todayISO() : undefined}
-        onChange={(e) => setDate(e.target.value)}
+        aria-invalid={invalidDate || undefined}
+        aria-describedby={ids.dateStatus}
+        onChange={(e) => handleDateChange(e.target.value)}
       />
-      <p aria-live="polite" className={cx('mt-2 min-h-5 text-sm font-semibold', date && !plausible ? 'text-danger' : 'text-sage')}>
-        {status && t.onboarding.preview(status.week, status.day, fmtDate(status.edd, locale, { day: 'numeric', month: 'long', year: 'numeric' }))}
-        {date && !plausible && t.onboarding.implausible}
+      <p id={ids.dateStatus} role="status" aria-live="polite" className={cx('mt-2 min-h-5 text-sm font-semibold', invalidDate ? 'text-danger' : 'text-sage')}>
+        {status && (
+          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span>{t.onboarding.preview(status.week, status.day, fmtDate(status.edd, locale, { day: 'numeric', month: 'long', year: 'numeric' }))}</span>
+            <span className="inline-flex items-center gap-1 text-xs font-bold">
+              <Check className="size-3.5" aria-hidden="true" />
+              {t.settings.datesSaved}
+            </span>
+          </span>
+        )}
+        {invalidDate && t.onboarding.implausible}
       </p>
-      {dirty && (
-        <Button className="mt-2" onClick={saveDates} disabled={!plausible}>
-          {t.common.save}
-        </Button>
-      )}
 
       <label htmlFor={ids.water} className="label mt-5">
         {t.settings.waterGoal}

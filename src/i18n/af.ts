@@ -304,6 +304,8 @@ export const af: Dict = {
     profile: 'Profiel',
     name: 'Jou naam',
     dates: 'Swangerskapdatums',
+    datesSaved: 'Outomaties gestoor',
+    clearDates: 'Vee datums uit',
     appearance: 'Voorkoms',
     theme: 'Tema',
     themeSystem: 'Stelsel',

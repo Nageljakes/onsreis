@@ -99,6 +99,8 @@ export interface Settings {
   theme: ThemePref;
   onboarded: boolean;
   waterGoal: number;
+  /** Epoch ms of last user settings update. */
+  updatedAt?: number;
 }
 
 export interface DailyLog {

@@ -303,6 +303,8 @@ export const en = {
     profile: 'Profile',
     name: 'Your name',
     dates: 'Pregnancy dates',
+    datesSaved: 'Saved automatically',
+    clearDates: 'Clear dates',
     appearance: 'Appearance',
     theme: 'Theme',
     themeSystem: 'System',

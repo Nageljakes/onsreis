@@ -1,6 +1,7 @@
 import { BotanicalSprig } from '../../components/art/GrowingSunflower';
 import { Badge } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
+import { resolveWeekDay } from '../../lib/pregnancy';
 import { useSettings } from '../../state/SettingsContext';
 import type { JournalEntry, Photo } from '../../types';
 import { kindLabel } from './photos';
@@ -9,8 +10,9 @@ import { PhotoThumb } from './PhotoPicker';
 const MAX_THUMBS = 4;
 
 export function EntryCard({ entry, photos, onOpen }: { entry: JournalEntry; photos: Photo[]; onOpen: () => void }) {
-  const { t, locale } = useSettings();
-  const tag = entry.week != null && entry.day != null ? t.common.weekDay(entry.week, entry.day) : t.journal.noDates;
+  const { t, settings, locale } = useSettings();
+  const wd = resolveWeekDay(settings, entry.createdAt, entry.week, entry.day);
+  const tag = wd ? (wd.day != null ? t.common.weekDay(wd.week, wd.day) : t.common.weekN(wd.week)) : t.journal.noDates;
   const shown = photos.slice(0, MAX_THUMBS);
   const extra = photos.length - shown.length;
 
@@ -23,7 +25,7 @@ export function EntryCard({ entry, photos, onOpen }: { entry: JournalEntry; phot
       <BotanicalSprig className="pointer-events-none absolute -top-1 -right-3 w-28 rotate-[-6deg] text-sage opacity-50" />
 
       <span className="relative flex flex-wrap items-center gap-x-2 gap-y-1 pr-20">
-        <Badge tone={entry.week != null ? 'sage' : 'muted'}>{tag}</Badge>
+        <Badge tone={wd ? 'sage' : 'muted'}>{tag}</Badge>
         <span className="text-xs font-semibold text-muted tabular">
           {fmtDate(entry.createdAt, locale, { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>

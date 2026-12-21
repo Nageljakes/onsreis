@@ -1,5 +1,5 @@
 import { STORES, getDB, notify, type StoreName } from './db';
-import { clearCachedSettings, writeCachedSettings } from '../state/SettingsContext';
+import { clearCachedSettings, normalizeSettings, writeCachedSettings } from '../state/SettingsContext';
 import type { Photo, Settings } from '../types';
 
 export const BACKUP_FORMAT = 'sunbloom-backup';
@@ -107,6 +107,7 @@ export async function importBackup(text: string): Promise<number> {
     photos.push({ ...rest, blob: await dataUrlToBlob(dataUrl) });
   }
 
+  let importedSettings: Settings | undefined;
   const db = await getDB();
   const tx = db.transaction(STORES, 'readwrite');
   let count = 0;
@@ -116,14 +117,18 @@ export async function importBackup(text: string): Promise<number> {
     const rows = name === 'photos' ? photos : ((parsed.stores[name] ?? []) as unknown[]);
     for (const row of rows) {
       if (row && typeof row === 'object') {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await store.put(row as any);
+        if (name === 'settings' && (row as Settings).id === 'settings') {
+          importedSettings = normalizeSettings(row as Partial<Settings>);
+          await store.put(importedSettings);
+        } else {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await store.put(row as any);
+        }
         count++;
       }
     }
   }
   await tx.done;
-  const importedSettings = (parsed.stores.settings as Settings[] | undefined)?.find((s) => s?.id === 'settings');
   if (importedSettings) writeCachedSettings(importedSettings);
   else clearCachedSettings();
   STORES.forEach(notify);

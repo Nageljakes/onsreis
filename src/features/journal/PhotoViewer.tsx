@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { ChevronLeft, ChevronRight, Sprout, Trash2, X } from 'lucide-react';
 import { put } from '../../db/db';
 import { fmtDate } from '../../lib/format';
+import { resolveWeekDay } from '../../lib/pregnancy';
 import { useSettings } from '../../state/SettingsContext';
 import type { L10n, Photo } from '../../types';
 import { deletePhotoEverywhere, kindLabel } from './photos';
@@ -89,7 +90,8 @@ function ViewerBody({
   onClose: () => void;
   onDeleted: () => void;
 }) {
-  const { t, L, locale } = useSettings();
+  const { t, L, settings, locale } = useSettings();
+  const week = resolveWeekDay(settings, photo.createdAt, photo.week)?.week ?? null;
   const url = usePhotoUrl(photo);
   const [caption, setCaption] = useState(photo.caption ?? '');
 
@@ -178,7 +180,7 @@ function ViewerBody({
           <span className="rounded-full bg-[#f4c430] px-2.5 py-0.5 text-xs font-bold text-[#2a2019]">{kindLabel(t, photo.kind)}</span>
           <span className="inline-flex items-center gap-1 font-semibold">
             <Sprout aria-hidden="true" className="size-4" />
-            {photo.week != null ? t.common.weekN(photo.week) : t.journal.noDates}
+            {week != null ? t.common.weekN(week) : t.journal.noDates}
           </span>
           <span className="tabular">{fmtDate(photo.createdAt, locale, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
         </div>

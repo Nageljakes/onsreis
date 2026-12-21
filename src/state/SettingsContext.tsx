@@ -2,13 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { getOne, put, subscribe } from '../db/db';
 import { en, type Dict } from '../i18n/en';
 import { af } from '../i18n/af';
-import type { L10n, Lang, Settings, ThemePref } from '../types';
+import { syncPregnancyDates } from '../lib/pregnancy';
+import type { DatingMethod, L10n, Lang, Settings, ThemePref } from '../types';
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'settings',
   name: 'Claudia',
   datingMethod: 'lmp',
-  lmp: '2026-11-10',
   lang: 'en',
   theme: 'system',
   onboarded: true,
@@ -18,19 +18,38 @@ export const DEFAULT_SETTINGS: Settings = {
 export const SETTINGS_STORAGE_KEY = 'sunbloom-settings-v1';
 const COLOR_SCHEME_KEY = 'sunbloom-color-scheme';
 
-function normalizeSettings(raw?: Partial<Settings> | null): Settings {
+export function normalizeSettings(raw?: Partial<Settings> | null): Settings {
   if (!raw || typeof raw !== 'object') return DEFAULT_SETTINGS;
-  const hasDates = Boolean(raw.lmp || raw.edd);
+  const rawMethod: DatingMethod = raw.datingMethod === 'edd' ? 'edd' : 'lmp';
+  const synced = syncPregnancyDates(rawMethod, raw.lmp, raw.edd);
   return {
     ...DEFAULT_SETTINGS,
     ...raw,
     id: 'settings',
     name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : DEFAULT_SETTINGS.name,
-    datingMethod: raw.datingMethod === 'edd' ? 'edd' : 'lmp',
-    lmp: hasDates ? raw.lmp : DEFAULT_SETTINGS.lmp,
-    edd: hasDates ? raw.edd : undefined,
-    onboarded: hasDates ? (raw.onboarded ?? true) : true,
+    datingMethod: synced.datingMethod,
+    lmp: synced.lmp,
+    edd: synced.edd,
+    lang: raw.lang === 'af' ? 'af' : 'en',
+    theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : 'system',
+    onboarded: raw.onboarded ?? true,
+    waterGoal: typeof raw.waterGoal === 'number' && Number.isFinite(raw.waterGoal) ? raw.waterGoal : DEFAULT_SETTINGS.waterGoal,
+    updatedAt: typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : undefined,
   };
+}
+
+function pickPreferredSettings(fromDb: Settings | undefined, cached: Settings | null): Settings | null {
+  const dbNorm = fromDb ? normalizeSettings(fromDb) : null;
+  if (!dbNorm && !cached) return null;
+  if (dbNorm && !cached) return dbNorm;
+  if (!dbNorm && cached) return cached;
+  const dbTs = dbNorm!.updatedAt ?? 0;
+  const cacheTs = cached!.updatedAt ?? 0;
+  if (cacheTs > dbTs) return cached!;
+  if (dbTs > cacheTs) return dbNorm!;
+  // Legacy records written before updatedAt existed: prefer an explicit EDD over an LMP default.
+  if (cached!.datingMethod === 'edd' && dbNorm!.datingMethod !== 'edd') return cached!;
+  return dbNorm!;
 }
 
 export function readCachedSettings(): Settings | null {
@@ -96,10 +115,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(initial ?? DEFAULT_SETTINGS);
   const [ready, setReady] = useState<boolean>(initial !== null);
   const current = useRef(settings);
+  const mutationSeq = useRef(0);
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
+      const seq = mutationSeq.current;
       const cached = readCachedSettings();
       let fromDb: Settings | undefined;
       try {
@@ -107,14 +128,27 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       } catch {
         /* IndexedDB unavailable or blocked — fall back to localStorage / defaults */
       }
-      if (!alive) return;
-      const next = fromDb ? normalizeSettings(fromDb) : cached ?? DEFAULT_SETTINGS;
-      writeCachedSettings(next);
-      if (!fromDb && cached) {
-        put('settings', next).catch(() => undefined);
+      if (!alive || seq !== mutationSeq.current) return;
+      const resolved = pickPreferredSettings(fromDb, cached);
+      if (resolved === null) {
+        current.current = DEFAULT_SETTINGS;
+        setSettings(DEFAULT_SETTINGS);
+        setReady(true);
+        return;
       }
-      current.current = next;
-      setSettings(next);
+      if ((resolved.updatedAt ?? 0) < (current.current.updatedAt ?? 0)) return;
+      writeCachedSettings(resolved);
+      const dbOutOfSync =
+        !fromDb ||
+        fromDb.lmp !== resolved.lmp ||
+        fromDb.edd !== resolved.edd ||
+        fromDb.datingMethod !== resolved.datingMethod ||
+        (fromDb.updatedAt ?? 0) < (resolved.updatedAt ?? 0);
+      if (dbOutOfSync) {
+        put('settings', resolved).catch(() => undefined);
+      }
+      current.current = resolved;
+      setSettings(resolved);
       setReady(true);
     };
     load();
@@ -135,7 +169,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings.lang]);
 
   const update = useCallback(async (patch: Partial<Settings>) => {
-    const next = normalizeSettings({ ...current.current, ...patch });
+    mutationSeq.current += 1;
+    const updatedAt = Math.max(Date.now(), (current.current.updatedAt ?? 0) + 1);
+    const merged: Partial<Settings> = { ...current.current, ...patch, updatedAt };
+    if ('lmp' in patch && !('edd' in patch) && patch.lmp) {
+      merged.datingMethod = patch.datingMethod ?? 'lmp';
+      merged.edd = undefined;
+    } else if ('edd' in patch && !('lmp' in patch) && patch.edd) {
+      merged.datingMethod = patch.datingMethod ?? 'edd';
+      merged.lmp = undefined;
+    }
+    const next = normalizeSettings(merged);
     current.current = next;
     writeCachedSettings(next);
     setSettings(next);

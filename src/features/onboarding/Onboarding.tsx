@@ -3,7 +3,7 @@ import { Lock, Sprout } from 'lucide-react';
 import { useSettings } from '../../state/SettingsContext';
 import { Button, Segmented, cx } from '../../components/ui';
 import { GrowingSunflower } from '../../components/art/GrowingSunflower';
-import { getStatus, isPlausible, todayISO } from '../../lib/pregnancy';
+import { getStatus, isPlausible, isValidISODate, syncPregnancyDates, todayISO } from '../../lib/pregnancy';
 import { fmtDate } from '../../lib/format';
 import type { DatingMethod, Lang } from '../../types';
 
@@ -11,7 +11,7 @@ export function Onboarding() {
   const { settings, update, t, lang, locale } = useSettings();
   const [name, setName] = useState(settings.name || 'Claudia');
   const [method, setMethod] = useState<DatingMethod>(settings.datingMethod);
-  const [date, setDate] = useState(method === 'lmp' ? settings.lmp ?? '2026-11-10' : settings.edd ?? '');
+  const [date, setDate] = useState((method === 'lmp' ? settings.lmp : settings.edd) ?? '');
   const ids = { name: useId(), date: useId() };
 
   const dates = method === 'lmp' ? { datingMethod: method, lmp: date || undefined } : { datingMethod: method, edd: date || undefined };
@@ -22,7 +22,11 @@ export function Onboarding() {
     update({
       name: name.trim() || 'Claudia',
       datingMethod: method,
-      ...(withDates && plausible ? (method === 'lmp' ? { lmp: date } : { edd: date }) : {}),
+      ...(withDates && plausible
+        ? method === 'lmp'
+          ? { lmp: date, edd: undefined }
+          : { edd: date, lmp: undefined }
+        : { lmp: undefined, edd: undefined }),
       onboarded: true,
     });
 
@@ -79,8 +83,17 @@ export function Onboarding() {
             label={t.onboarding.methodLabel}
             value={method}
             onChange={(m) => {
+              if (isValidISODate(date) && isPlausible(dates)) {
+                const synced = syncPregnancyDates(
+                  method,
+                  method === 'lmp' ? date : undefined,
+                  method === 'edd' ? date : undefined,
+                );
+                setDate((m === 'lmp' ? synced.lmp : synced.edd) ?? '');
+              } else {
+                setDate('');
+              }
               setMethod(m);
-              setDate('');
             }}
             options={[
               { value: 'lmp', label: 'LMP' },
