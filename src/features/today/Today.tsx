@@ -1,13 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookOpen, CalendarDays, ChevronRight, Droplets, Heart, Minus, Pill, Plus, RotateCcw, Sprout } from 'lucide-react';
+import { AlertTriangle, BookOpen, CalendarDays, Check, ChevronRight, Minus, Plus, RotateCcw, Sparkles, Sprout } from 'lucide-react';
 import { useSettings } from '../../state/SettingsContext';
 import { useRecord } from '../../db/hooks';
 import { put } from '../../db/db';
-import { Button, Card, CardTitle, Chip, IconButton, cx } from '../../components/ui';
+import { Button, Card, CardTitle, Chip, IconButton, Segmented, cx } from '../../components/ui';
 import { PetalConfetti } from '../../components/ui/PetalConfetti';
 import { InstallHint } from '../../components/ui/InstallHint';
+import { CalmBreathModal } from '../../components/ui/CalmBreathModal';
 import { BabySizeArt } from '../../components/art/BabySizeArt';
 import { GrowingSunflower, stageForWeek } from '../../components/art/GrowingSunflower';
+import { BloomieMascot, ClayIcon, WaveformBars } from '../../components/art/ClayArt';
 import { getStatus, MAX_WEEK, MIN_WEEK, todayISO, trimesterFor, type PregnancyStatus } from '../../lib/pregnancy';
 import { fmtDate, fmtLength, fmtWeight } from '../../lib/format';
 import { getWeek } from '../../data/weeksData';
@@ -16,38 +18,54 @@ import type { Tab } from '../../lib/router';
 import type { DailyLog, SupplementId } from '../../types';
 
 type Nav = (tab: Tab, sub?: string) => void;
+type JourneyView = 'baby' | 'mother';
 
 export function Today({ navigate }: { navigate: Nav }) {
   const { settings, t, locale } = useSettings();
   const status = getStatus(settings);
   const hour = new Date().getHours();
   const greet = hour < 12 ? t.greeting.morning : hour < 18 ? t.greeting.afternoon : t.greeting.evening;
+  const [calmOpen, setCalmOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative">
-        <p className="eyebrow">{fmtDate(new Date(), locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1 className="text-[1.85rem] leading-tight font-semibold">
-          {greet}, <span className="text-gold">{settings.name || 'Claudia'}</span>
+      {/* Greeting */}
+      <div className="relative pt-1">
+        <p className="eyebrow mb-1.5 inline-flex items-center rounded-full border border-line bg-card px-3 py-1 shadow-[var(--shadow-pill)]">
+          {fmtDate(new Date(), locale, { weekday: 'long', day: 'numeric', month: 'long' })}
+        </p>
+        <h1 className="text-[1.9rem] leading-[1.12] font-extrabold tracking-[-0.03em] text-ink">
+          {greet}, <span className="text-gold-bright">{settings.name || 'Claudia'}</span>
         </h1>
       </div>
 
       <InstallHint />
 
+      {/* Asymmetric 2-Column Hero Bento Grid */}
       {status ? (
         <>
-          <StatusCard status={status} />
+          <HeroBento status={status} onOpenCalm={() => setCalmOpen(true)} />
           <DualTracker currentWeek={status.dataWeek} navigate={navigate} />
         </>
       ) : (
         <>
-          <Card>
-            <CardTitle icon={<CalendarDays />}>{t.today.noDatesTitle}</CardTitle>
-            <p className="text-muted">{t.today.noDatesBody}</p>
-            <Button className="mt-4" onClick={() => navigate('settings')}>
-              {t.today.setDates}
-            </Button>
-          </Card>
+          <div className="relative mt-5">
+            <BloomieMascot
+              variant="peek"
+              className="pointer-events-none absolute -top-9 right-5 z-10 w-20 drop-shadow-[0_6px_12px_rgb(255_77_121/0.18)]"
+            />
+            <Card tone="blush" className="relative overflow-hidden">
+              <CardTitle icon={<CalendarDays />}>{t.today.noDatesTitle}</CardTitle>
+              <p className="text-[0.95rem] text-muted">{t.today.noDatesBody}</p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <Button onClick={() => navigate('settings')}>{t.today.setDates}</Button>
+                <Button variant="secondary" onClick={() => setCalmOpen(true)}>
+                  <WaveformBars className="text-gold-bright" />
+                  {t.today.calmBreath}
+                </Button>
+              </div>
+            </Card>
+          </div>
           <DualTracker currentWeek={null} navigate={navigate} />
         </>
       )}
@@ -58,90 +76,151 @@ export function Today({ navigate }: { navigate: Nav }) {
       <button
         type="button"
         onClick={() => navigate('learn', 'redflags')}
-        className="card flex min-h-14 items-center gap-3 border-danger/30 bg-danger-soft p-4 text-left text-danger transition active:scale-[0.99]"
+        className="card flex min-h-14 items-center gap-3 border-danger/25 bg-danger-soft/90 p-4 text-left text-danger shadow-[var(--shadow-pill)] transition active:scale-[0.99]"
       >
-        <AlertTriangle className="size-6 shrink-0" aria-hidden="true" />
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-card text-danger shadow-soft">
+          <AlertTriangle className="size-5" aria-hidden="true" />
+        </span>
         <span className="flex-1 font-bold">{t.today.redFlagsShortcut}</span>
         <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
       </button>
+
+      <CalmBreathModal open={calmOpen} onClose={() => setCalmOpen(false)} />
     </div>
   );
 }
 
-/* ---------------- Status ring ---------------- */
+/* ---------------- Asymmetric 2-Column Hero Bento ---------------- */
 
-function StatusCard({ status }: { status: PregnancyStatus }) {
-  const { t, locale } = useSettings();
+function HeroBento({ status, onOpenCalm }: { status: PregnancyStatus; onOpenCalm: () => void }) {
+  const { t, L, locale } = useSettings();
   const pct = Math.round(status.progress * 100);
-  const r = 52;
+  const r = 38;
   const c = 2 * Math.PI * r;
   const overdue = status.daysRemaining === 0;
+  const weekData = getWeek(status.dataWeek);
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center gap-4">
-        <div className="relative size-32 shrink-0">
-          <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
-            <circle cx="60" cy="60" r={r} fill="none" stroke="var(--c-line)" strokeWidth="10" />
-            <circle
-              cx="60"
-              cy="60"
-              r={r}
-              fill="none"
-              stroke="url(#ringGold)"
-              strokeWidth="10"
-              strokeLinecap="round"
-              strokeDasharray={c}
-              strokeDashoffset={c * (1 - status.progress)}
-              style={{ transition: 'stroke-dashoffset 900ms cubic-bezier(.2,.8,.2,1)' }}
-            />
-            <defs>
-              <linearGradient id="ringGold" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#F2B705" />
-                <stop offset="1" stopColor="#E5A00D" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div className="absolute inset-0 grid place-items-center text-center">
-            <div>
-              <div className="tabular font-display text-3xl leading-none font-semibold">{pct}%</div>
-              <div className="mt-1 text-xs text-muted">{t.today.complete}</div>
+    <div className="relative mt-5">
+      {/* Squishy 3D Bloomie peeking over the top-right corner */}
+      <BloomieMascot
+        variant="peek"
+        className="pointer-events-none absolute -top-9 right-4 z-10 w-[76px] drop-shadow-[0_6px_14px_rgb(255_77_121/0.2)]"
+      />
+
+      <div className="grid grid-cols-1 items-stretch gap-3.5 min-[360px]:grid-cols-12">
+        {/* Tall left showcase card */}
+        <section className="card-blush relative flex min-w-0 flex-col justify-between p-4 sm:p-5 min-[360px]:col-span-7">
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center rounded-full border border-line bg-card px-2.5 py-0.5 text-[0.7rem] font-extrabold tracking-wider text-gold uppercase shadow-[var(--shadow-pill)]">
+                {t.today.thisWeek}
+              </span>
+              <span className="tabular inline-flex items-center rounded-full border border-line bg-card px-2 py-0.5 text-[0.7rem] font-bold text-muted">
+                +{status.day}d
+              </span>
+            </div>
+
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="metric-num text-[3.1rem] sm:text-[3.5rem]">{status.week}</span>
+              <span className="min-w-0 text-sm leading-tight font-bold text-ink">{t.today.weeksTogether}</span>
             </div>
           </div>
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow">{t.today.thisWeek}</p>
-          <p className="font-display text-2xl leading-tight font-semibold">{t.today.weeksDays(status.week, status.day)}</p>
-          <p className="mt-1 text-sm text-muted">
-            {t.common.trimesterN(status.trimester)}
-          </p>
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-            <div className="rounded-xl bg-card-2 px-3 py-2">
-              <dt className="text-xs text-muted">{t.today.daysToGo}</dt>
-              <dd className="tabular text-lg font-bold">{status.daysRemaining}</dd>
+
+          <div className="my-2 flex flex-col items-center text-center">
+            <div className="grid h-24 w-full place-items-center sm:h-28">
+              <BabySizeArt art={weekData.art} className="max-h-full w-auto max-w-full" title={L(weekData.size)} />
             </div>
-            <div className="rounded-xl bg-card-2 px-3 py-2">
-              <dt className="text-xs text-muted">{t.today.dueOn}</dt>
-              <dd className="font-bold">{fmtDate(status.edd, locale, { day: 'numeric', month: 'short' })}</dd>
+            <p className="mt-1 text-xs font-semibold text-muted">{t.today.sizeOfShort}</p>
+            <p className="font-display text-base leading-tight font-extrabold text-ink">{L(weekData.size)}</p>
+          </div>
+
+          <Button onClick={onOpenCalm} block className="mt-1 min-h-11 gap-1.5 px-2.5 text-[0.8rem] whitespace-nowrap sm:text-sm">
+            <WaveformBars className="shrink-0" />
+            <span>{t.today.calmBreath}</span>
+          </Button>
+        </section>
+
+        {/* Right stacked metric cards */}
+        <div className="grid min-w-0 grid-cols-2 gap-3.5 min-[360px]:col-span-5 min-[360px]:grid-cols-1 min-[360px]:grid-rows-2">
+          {/* Progress ring card */}
+          <section className="card linen flex min-w-0 flex-col items-center justify-center p-3.5 text-center sm:p-4">
+            <div className="relative size-22 sm:size-24">
+              <svg viewBox="0 0 96 96" className="size-full -rotate-90" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ringRoseHero" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#FF88A8" />
+                    <stop offset="100%" stopColor="#FF4D79" />
+                  </linearGradient>
+                </defs>
+                <circle cx="48" cy="48" r={r} fill="none" stroke="var(--c-gold-soft)" strokeWidth="9" />
+                <circle
+                  cx="48"
+                  cy="48"
+                  r={r}
+                  fill="none"
+                  stroke="url(#ringRoseHero)"
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                  strokeDasharray={c}
+                  strokeDashoffset={c * (1 - status.progress)}
+                  style={{ transition: 'stroke-dashoffset 850ms cubic-bezier(.2,.8,.2,1)' }}
+                />
+              </svg>
+              <div className="absolute inset-0 grid place-items-center">
+                <div className="leading-none">
+                  <div className="tabular font-display text-xl font-extrabold text-ink sm:text-2xl">{pct}%</div>
+                  <div className="mt-0.5 text-[0.65rem] font-bold text-muted">{t.today.complete}</div>
+                </div>
+              </div>
             </div>
-          </dl>
+            <span className="mt-2 inline-flex items-center rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.7rem] font-bold text-gold">
+              {t.common.trimesterN(status.trimester)}
+            </span>
+          </section>
+
+          {/* Days to go & due date card */}
+          <section className="card linen flex min-w-0 flex-col items-center justify-between p-3.5 text-center sm:p-4">
+            <p className="text-[0.7rem] font-extrabold tracking-wider text-muted uppercase">{t.today.daysToGo}</p>
+            <p className="metric-num my-1 text-[2.25rem] sm:text-[2.6rem]">{status.daysRemaining}</p>
+            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-card-2 px-2.5 py-1 text-[0.7rem] font-bold text-ink">
+              <span className="truncate">
+                {t.today.dueOn} {fmtDate(status.edd, locale, { day: 'numeric', month: 'short' })}
+              </span>
+            </span>
+          </section>
         </div>
       </div>
-      {overdue && <p className="mt-4 rounded-xl bg-gold-soft p-3 text-sm font-semibold">{t.today.overdue}</p>}
-    </Card>
+
+      {overdue && (
+        <p className="mt-3 rounded-2xl border border-gold/30 bg-gold-soft p-3 text-center text-sm font-bold text-gold">
+          {t.today.overdue}
+        </p>
+      )}
+    </div>
   );
 }
 
-/* ---------------- Baby size + growing sunflower ---------------- */
+/* ---------------- Weekly Journey Bento (Horizontal Week Strip + Baby | Mother) ---------------- */
+
+const WEEKS = Array.from({ length: MAX_WEEK - MIN_WEEK + 1 }, (_, i) => MIN_WEEK + i);
 
 function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; navigate: Nav }) {
   const { t, L } = useSettings();
   const [week, setWeek] = useState(currentWeek ?? 12);
+  const [view, setView] = useState<JourneyView>('baby');
   const sliderId = useId();
+  const stripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (currentWeek != null) setWeek(currentWeek);
   }, [currentWeek]);
+
+  // Gently keep the active week pill centered in the horizontal strip.
+  useEffect(() => {
+    const el = stripRef.current?.querySelector<HTMLButtonElement>(`[data-week="${week}"]`);
+    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [week]);
 
   const data = getWeek(week);
   const stage = stageForWeek(week);
@@ -162,52 +241,131 @@ function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; na
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <figure className="flex flex-col items-center rounded-2xl bg-card-2 p-3 text-center">
-          <div key={data.art} className="grid h-32 w-full place-items-center animate-rise">
-            <BabySizeArt art={data.art} className="max-h-full w-auto max-w-full" title={L(data.size)} />
-          </div>
-          <figcaption className="mt-2">
-            <span className="block text-xs text-muted">{t.today.sizeOfShort}</span>
-            <span className="block font-display text-lg leading-tight font-semibold">{L(data.size)}</span>
-          </figcaption>
-        </figure>
-        <figure className="flex flex-col items-center rounded-2xl bg-sage-soft/60 p-3 text-center">
-          <div className="grid h-32 w-full place-items-center">
-            <GrowingSunflower week={week} className="max-h-full w-auto" title={stageName} />
-          </div>
-          <figcaption className="mt-2">
-            <span className="block text-xs text-muted">{t.today.yourSunflower}</span>
-            <span className="block font-display text-lg leading-tight font-semibold">{stageName}</span>
-          </figcaption>
-        </figure>
+      {/* Horizontal week pill strip */}
+      <div
+        ref={stripRef}
+        role="group"
+        aria-label={t.today.previewWeek}
+        className="-mx-2 mb-3 flex gap-1.5 overflow-x-auto overscroll-x-contain px-2 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {WEEKS.map((w) => {
+          const active = w === week;
+          return (
+            <button
+              key={w}
+              type="button"
+              data-week={w}
+              aria-pressed={active}
+              onClick={() => setWeek(w)}
+              className={cx(
+                'tabular grid h-9 min-w-11 shrink-0 place-items-center rounded-full px-3 text-xs font-extrabold transition active:scale-95',
+                active ? 'btn-clay text-white' : 'border border-line bg-card-2 text-muted hover:text-ink',
+              )}
+            >
+              W{w}
+            </button>
+          );
+        })}
       </div>
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
-        <div className="rounded-xl bg-card-2 px-2 py-2">
-          <dt className="text-xs text-muted">{t.today.length}</dt>
-          <dd className="tabular font-bold">{fmtLength(data.lengthCm)}</dd>
-          <dd className="text-[0.6875rem] text-muted">{data.measure === 'crl' ? t.today.crl : t.today.ch}</dd>
-        </div>
-        <div className="rounded-xl bg-card-2 px-2 py-2">
-          <dt className="text-xs text-muted">{t.today.weight}</dt>
-          <dd className="tabular font-bold">{fmtWeight(data.weightG, t.today.under1g)}</dd>
-        </div>
-        <div className="rounded-xl bg-card-2 px-2 py-2">
-          <dt className="text-xs text-muted">{t.today.trimester}</dt>
-          <dd className="tabular font-bold">{trimesterFor(week)}</dd>
-        </div>
-      </dl>
+      {/* Mother | Baby Segmented Toggle */}
+      <Segmented<JourneyView>
+        label={t.today.thisWeek}
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'baby', label: t.today.tabBaby },
+          { value: 'mother', label: t.today.tabMother },
+        ]}
+        className="mb-4"
+      />
 
-      <p className="mt-3 flex gap-2 text-sm text-muted">
-        <Sprout className="mt-0.5 size-4 shrink-0 text-sage" aria-hidden="true" />
-        <span>{stageDesc}</span>
-      </p>
+      {view === 'baby' ? (
+        <div className="animate-rise space-y-3.5">
+          <div className="grid grid-cols-2 gap-3">
+            <figure className="card-blush flex min-w-0 flex-col items-center p-3 text-center">
+              <div key={data.art} className="grid h-28 w-full place-items-center animate-rise">
+                <BabySizeArt art={data.art} className="max-h-full w-auto max-w-full" title={L(data.size)} />
+              </div>
+              <figcaption className="mt-1.5">
+                <span className="block text-[0.7rem] font-semibold text-muted">{t.today.sizeOfShort}</span>
+                <span className="block font-display text-base leading-tight font-extrabold text-ink">{L(data.size)}</span>
+              </figcaption>
+            </figure>
+            <figure className="flex min-w-0 flex-col items-center rounded-[24px] border border-line bg-sage-soft/75 p-3 text-center shadow-[inset_0_1px_0_rgb(255_255_255/0.6)]">
+              <div className="grid h-28 w-full place-items-center">
+                <GrowingSunflower week={week} className="max-h-full w-auto" title={stageName} />
+              </div>
+              <figcaption className="mt-1.5">
+                <span className="block text-[0.7rem] font-semibold text-muted">{t.today.yourSunflower}</span>
+                <span className="block font-display text-base leading-tight font-extrabold text-ink">{stageName}</span>
+              </figcaption>
+            </figure>
+          </div>
 
+          {/* Floating metric pills */}
+          <dl className="flex flex-wrap justify-center gap-2 text-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-2 shadow-[var(--shadow-pill)]">
+              <span aria-hidden="true">📏</span>
+              <dt className="text-muted">{t.today.length}</dt>
+              <dd className="tabular font-extrabold text-gold">{fmtLength(data.lengthCm)}</dd>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-2 shadow-[var(--shadow-pill)]">
+              <span aria-hidden="true">⚖️</span>
+              <dt className="text-muted">{t.today.weight}</dt>
+              <dd className="tabular font-extrabold text-gold">{fmtWeight(data.weightG, t.today.under1g)}</dd>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-2 shadow-[var(--shadow-pill)]">
+              <span aria-hidden="true">🌱</span>
+              <dt className="text-muted">{t.today.trimester}</dt>
+              <dd className="tabular font-extrabold text-sage">{trimesterFor(week)}</dd>
+            </div>
+          </dl>
+
+          <p className="flex gap-2 px-1 text-sm text-muted">
+            <Sprout className="mt-0.5 size-4 shrink-0 text-sage" aria-hidden="true" />
+            <span>{stageDesc}</span>
+          </p>
+
+          <div className="rounded-[24px] border border-line bg-card-2/70 p-4">
+            <p className="eyebrow mb-1">{t.today.babyThisWeek}</p>
+            <p className="text-sm leading-relaxed text-ink">{L(data.baby)}</p>
+            <Button variant="secondary" className="mt-3 min-h-10 px-4 text-sm" onClick={() => navigate('learn', `week-${week}`)}>
+              <BookOpen className="size-4 text-gold-bright" aria-hidden="true" />
+              {t.common.readMore}
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="animate-rise space-y-3">
+          <div className="rounded-[24px] border border-line bg-card-2/70 p-4">
+            <p className="eyebrow mb-1">{t.learn.body}</p>
+            <p className="text-sm leading-relaxed text-ink">{L(data.body)}</p>
+          </div>
+          <div className="card-blush flex items-start gap-3 p-4">
+            <ClayIcon name="blossom" className="size-11 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="eyebrow mb-1 flex items-center gap-1">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                {t.learn.tip}
+              </p>
+              <p className="text-sm leading-relaxed text-ink">{L(data.tip)}</p>
+            </div>
+          </div>
+          <Button variant="secondary" className="min-h-10 px-4 text-sm" onClick={() => navigate('learn', `week-${week}`)}>
+            <BookOpen className="size-4 text-gold-bright" aria-hidden="true" />
+            {t.common.readMore}
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+
+      {/* Range scrubber */}
       <div className="mt-4">
         <label htmlFor={sliderId} className="label flex justify-between">
           <span>{t.today.previewWeek}</span>
-          <span className="tabular text-gold">{week}</span>
+          <span className="tabular font-extrabold text-gold-bright">{week}</span>
         </label>
         <input
           id={sliderId}
@@ -221,32 +379,18 @@ function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; na
           style={{ ['--fill' as string]: fill }}
           aria-valuetext={`${t.common.weekN(week)} — ${L(data.size)}`}
         />
-        <div className="mt-1 flex justify-between text-[0.6875rem] text-muted tabular" aria-hidden="true">
+        <div className="mt-0.5 flex justify-between text-[0.6875rem] font-semibold text-muted tabular" aria-hidden="true">
           <span>4</span>
           <span>13</span>
           <span>27</span>
           <span>40</span>
         </div>
       </div>
-
-      <div className="mt-4 rounded-2xl border border-line p-3">
-        <p className="eyebrow mb-1">{t.today.babyThisWeek}</p>
-        <p className="text-sm">{L(data.baby)}</p>
-        <button
-          type="button"
-          onClick={() => navigate('learn', `week-${week}`)}
-          className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-gold"
-        >
-          <BookOpen className="size-4" aria-hidden="true" />
-          {t.common.readMore}
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
-      </div>
     </Card>
   );
 }
 
-/* ---------------- Daily care ---------------- */
+/* ---------------- Daily care Bento ---------------- */
 
 const emptyLog = (date: string): DailyLog => ({
   date,
@@ -277,39 +421,46 @@ function DailyCare() {
 
   return (
     <Card>
-      <CardTitle icon={<Heart />}>{t.today.dailyCare}</CardTitle>
+      <CardTitle icon={<ClayIcon name="blossom" className="size-6" />}>{t.today.dailyCare}</CardTitle>
 
+      {/* Hydration row */}
       <div className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">
-          <Droplets className="size-5" aria-hidden="true" />
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-50 shadow-[var(--shadow-pill)] dark:bg-sky-950/60">
+          <ClayIcon name="droplet" className="size-9" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-bold">{t.today.hydration}</p>
-          <p className="tabular text-sm text-muted" aria-live="polite">
+          <p className="font-extrabold text-ink">{t.today.hydration}</p>
+          <p className="tabular text-sm font-semibold text-muted" aria-live="polite">
             {t.today.glasses(log.water, goal)}
           </p>
         </div>
-        <IconButton label={t.today.removeGlass} onClick={() => setWater(log.water - 1)} disabled={log.water === 0} className="bg-card-2 disabled:opacity-40">
+        <IconButton label={t.today.removeGlass} onClick={() => setWater(log.water - 1)} disabled={log.water === 0} className="border border-line bg-card-2 disabled:opacity-40">
           <Minus />
         </IconButton>
-        <IconButton label={t.today.addGlass} onClick={() => setWater(log.water + 1)} className="bg-gold-bright text-on-gold">
+        <IconButton label={t.today.addGlass} onClick={() => setWater(log.water + 1)} className="btn-clay">
           <Plus />
         </IconButton>
       </div>
-      <div className="mt-3 flex gap-1" aria-hidden="true">
+      <div className="mt-3 flex gap-1.5" aria-hidden="true">
         {Array.from({ length: goal }, (_, i) => (
           <span
             key={i}
-            className={cx('h-2 flex-1 rounded-full transition-colors duration-300', i < log.water ? 'bg-sky-400' : 'bg-line')}
+            className={cx(
+              'h-2.5 flex-1 rounded-full transition-all duration-300',
+              i < log.water
+                ? 'bg-gradient-to-r from-sky-400 to-cyan-400 shadow-[0_2px_6px_rgb(56_189_248/0.35)]'
+                : 'bg-card-2 border border-line',
+            )}
           />
         ))}
       </div>
 
-      <p className="mt-5 mb-2 flex items-center gap-2 font-bold">
-        <Pill className="size-4 text-gold" aria-hidden="true" />
+      {/* Prenatal supplements 2x2 Bento pills */}
+      <p className="mt-5 mb-2.5 flex items-center gap-2 font-extrabold text-ink">
+        <ClayIcon name="capsule" className="size-6" />
         {t.today.supplements}
       </p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         {SUPPLEMENTS.map((s) => {
           const on = log.supplements[s.id];
           return (
@@ -320,39 +471,41 @@ function DailyCare() {
               aria-checked={on}
               onClick={() => toggle(s.id)}
               className={cx(
-                'flex min-h-14 items-center gap-2 rounded-2xl border px-3 text-left transition active:scale-[0.98]',
-                on ? 'border-gold bg-gold-soft' : 'border-line bg-card-2',
+                'flex min-h-16 min-w-0 items-center gap-2.5 rounded-[22px] border px-3 py-2 text-left transition active:scale-[0.97]',
+                on
+                  ? 'pill-safe'
+                  : 'border-line bg-card-2/80 text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] hover:bg-gold-soft/50',
               )}
             >
               <span
                 className={cx(
-                  'grid size-6 shrink-0 place-items-center rounded-full border-2 transition',
-                  on ? 'border-gold bg-gold-bright text-on-gold' : 'border-line',
+                  'grid size-7 shrink-0 place-items-center rounded-full border-2 transition',
+                  on ? 'border-emerald bg-emerald text-white shadow-[0_4px_10px_rgb(34_197_94/0.35)]' : 'border-line bg-card',
                 )}
                 aria-hidden="true"
               >
-                {on && (
-                  <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
-                  </svg>
-                )}
+                {on && <Check className="size-4" strokeWidth={3} />}
               </span>
               <span className="min-w-0">
-                <span className="block text-sm leading-tight font-bold">{L(s.label)}</span>
-                <span className="block text-xs text-muted">{L(s.hint)}</span>
+                <span className="block text-sm leading-tight font-bold text-ink">{L(s.label)}</span>
+                <span className="block text-[0.7rem] leading-tight text-muted">{L(s.hint)}</span>
               </span>
             </button>
           );
         })}
       </div>
 
-      {complete && <p className="mt-4 rounded-xl bg-gold-soft p-3 text-center text-sm font-bold animate-rise">{t.today.allDone}</p>}
+      {complete && (
+        <p className="mt-4 rounded-full border border-emerald/25 bg-sage-soft p-3 text-center text-sm font-bold text-sage animate-rise">
+          {t.today.allDone}
+        </p>
+      )}
       <PetalConfetti fire={fire} />
     </Card>
   );
 }
 
-/* ---------------- Encouragement ---------------- */
+/* ---------------- Daily encouragement note ---------------- */
 
 function Encouragement() {
   const { t, L } = useSettings();
@@ -362,14 +515,12 @@ function Encouragement() {
     return ENCOURAGEMENTS[dayOfYear % ENCOURAGEMENTS.length];
   }, []);
   return (
-    <Card className="relative overflow-hidden">
-      <svg viewBox="0 0 100 100" className="pointer-events-none absolute -right-4 -bottom-6 size-28 text-sage opacity-15" aria-hidden="true">
-        <path d="M50 100 C50 70 48 50 52 20" fill="none" stroke="currentColor" strokeWidth="3" />
-        <path d="M51 60 C35 55 25 42 24 30 C38 33 48 44 51 60Z" fill="currentColor" />
-        <path d="M51 45 C64 42 74 30 76 18 C62 20 53 31 51 45Z" fill="currentColor" />
-      </svg>
-      <p className="eyebrow">{t.today.encouragement}</p>
-      <p className="mt-1 font-display text-xl leading-snug">“{L(note)}”</p>
+    <Card tone="blush" className="relative flex items-start gap-3.5 overflow-hidden">
+      <ClayIcon name="blossom" className="mt-0.5 size-12 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="eyebrow">{t.today.encouragement}</p>
+        <p className="mt-1 font-display text-lg leading-snug font-bold text-ink">“{L(note)}”</p>
+      </div>
     </Card>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Footprints, History, Info, Play, Trash2, Undo2, X } from 'lucide-react';
-import { SunflowerMark } from '../../components/art/GrowingSunflower';
+import { ClayIcon } from '../../components/art/ClayArt';
 import { Button, Card, CardTitle, EmptyState, IconButton, cx } from '../../components/ui';
 import { put, remove, uid } from '../../db/db';
 import { useCollection } from '../../db/hooks';
@@ -114,15 +114,19 @@ export function KickCounter() {
 
   return (
     <div className="space-y-4">
-      <Card className="flex flex-col items-center gap-4 py-6 text-center">
-        <p className="eyebrow">{t.kicks.goal}</p>
+      <Card tone="blush" className="flex flex-col items-center gap-5 py-7 text-center">
+        <p className="eyebrow rounded-full border border-line bg-card px-3.5 py-1 shadow-[var(--shadow-pill)]">{t.kicks.goal}</p>
 
-        <div className="relative grid place-items-center" style={{ width: 'min(70vw, 260px)' }}>
+        <div className="relative grid place-items-center" style={{ width: 'min(68vw, 248px)' }}>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-3 rounded-full border border-gold-bright/20 bg-gold-soft/45"
+          />
           {ripples.map((id) => (
             <span
               key={id}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border-4 border-gold motion-safe:animate-ripple motion-reduce:hidden"
+              className="pointer-events-none absolute inset-0 rounded-full border-4 border-gold-bright motion-safe:animate-ripple motion-reduce:hidden"
             />
           ))}
           <button
@@ -130,32 +134,32 @@ export function KickCounter() {
             onClick={tap}
             aria-label={label}
             className={cx(
-              'relative aspect-square w-full rounded-full bg-gold-soft p-2 shadow-lift transition-transform duration-100 select-none active:scale-[0.95]',
-              reachedMin !== null && 'ring-4 ring-sage/60',
+              'relative grid aspect-square w-full place-items-center rounded-full border-4 border-white/80 bg-gradient-to-b from-white via-[#fff3f7] to-[#ffe4ec] p-6 shadow-lift transition-transform duration-100 select-none active:scale-[0.94] dark:border-white/15 dark:from-[#32242c] dark:to-[#241a20]',
+              reachedMin !== null && 'ring-4 ring-emerald/55',
             )}
             style={{ WebkitTouchCallout: 'none' }}
           >
-            <SunflowerMark className="size-full" />
+            <ClayIcon name="footprint" className="w-[70%] opacity-95" />
             <span
-              className="tabular absolute inset-0 grid place-items-center font-display text-5xl font-semibold text-[#fff6dc] [text-shadow:0_1px_3px_rgb(0_0_0/0.45)]"
+              className="metric-num absolute right-4 bottom-4 grid min-w-14 place-items-center rounded-full border border-line bg-card px-3 py-1.5 text-3xl shadow-soft"
               aria-hidden="true"
             >
-              {session ? count : <Play className="size-10 translate-x-0.5 fill-current" />}
+              {session ? count : <Play className="size-6 translate-x-0.5 fill-current text-gold-bright" />}
             </span>
           </button>
         </div>
 
-        <div className="grid w-full max-w-xs grid-cols-2 gap-2">
-          <div className="rounded-2xl bg-card-2 px-2 py-2">
+        <div className="grid w-full max-w-xs grid-cols-2 gap-3">
+          <div className="rounded-[22px] border border-line bg-card px-3 py-3 shadow-[var(--shadow-pill)]">
             <p className="text-xs font-bold text-muted">{t.kicks.count}</p>
-            <p className="tabular font-display text-2xl font-semibold" aria-live="polite" aria-atomic="true">
-              {count}
+            <p className="mt-0.5 tabular font-display text-2xl font-extrabold" aria-live="polite" aria-atomic="true">
+              <span className="text-gold-bright">{count}</span>
               <span className="text-base text-muted"> / {GOAL}</span>
             </p>
           </div>
-          <div className="rounded-2xl bg-card-2 px-2 py-2">
+          <div className="rounded-[22px] border border-line bg-card px-3 py-3 shadow-[var(--shadow-pill)]">
             <p className="text-xs font-bold text-muted">{t.kicks.elapsed}</p>
-            <p className="tabular font-display text-2xl font-semibold">{fmtClock(elapsedSec)}</p>
+            <p className="mt-0.5 tabular font-display text-2xl font-extrabold">{fmtClock(elapsedSec)}</p>
           </div>
         </div>
 

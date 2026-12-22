@@ -55,7 +55,7 @@ export function PhotoViewer({
       onClose={() => onChange(null)}
       onKeyDown={onKeyDown}
       aria-label={photo ? photo.caption || kindLabel(t, photo.kind) : undefined}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-[#14110f] p-0 text-white backdrop:bg-black"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-[#181016]/95 p-0 text-white backdrop:bg-[#140c12]/90 backdrop:backdrop-blur-2xl"
     >
       {photo && (
         <ViewerBody
@@ -177,7 +177,7 @@ function ViewerBody({
 
       <footer className="space-y-3 px-4 pt-3 pb-[max(1rem,var(--safe-bottom))]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/80">
-          <span className="rounded-full bg-[#f4c430] px-2.5 py-0.5 text-xs font-bold text-[#2a2019]">{kindLabel(t, photo.kind)}</span>
+          <span className="rounded-full bg-[#ff4d79] px-3 py-0.5 text-xs font-bold text-white">{kindLabel(t, photo.kind)}</span>
           <span className="inline-flex items-center gap-1 font-semibold">
             <Sprout aria-hidden="true" className="size-4" />
             {week != null ? t.common.weekN(week) : t.journal.noDates}
@@ -195,7 +195,7 @@ function ViewerBody({
             }}
             enterKeyHint="done"
             placeholder={L(S.captionPlaceholder)}
-            className="min-h-12 w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-white placeholder:text-white/55 focus:border-[#f4c430] focus:outline-none"
+            className="min-h-12 w-full rounded-full border border-white/15 bg-white/10 px-4 text-white placeholder:text-white/55 focus:border-[#ff6b90] focus:outline-none"
           />
         </label>
       </footer>

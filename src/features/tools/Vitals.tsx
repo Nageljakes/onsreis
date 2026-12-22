@@ -10,8 +10,18 @@ import { Banner, EmergencyLinks, TS } from './shared';
 import { TrendChart } from './TrendChart';
 
 const SYMPTOMS: SymptomId[] = ['nausea', 'heartburn', 'backache', 'swelling', 'cravings', 'fatigue', 'headache', 'insomnia'];
+const SYMPTOM_EMOJI: Record<SymptomId, string> = {
+  nausea: '🤢',
+  heartburn: '🔥',
+  backache: '🦴',
+  swelling: '💧',
+  cravings: '🍫',
+  fatigue: '😴',
+  headache: '🤕',
+  insomnia: '🌙',
+};
 const SCALE: Mood[] = [1, 2, 3, 4, 5];
-const MOOD_EMOJI = ['😔', '😕', '🙂', '😊', '🌻'];
+const MOOD_EMOJI = ['😔', '😕', '🙂', '😊', '🌸'];
 const ENERGY_EMOJI = ['🪫', '🥱', '🙂', '💪', '⚡'];
 
 export type BpLevel = 'normal' | 'high' | 'veryHigh';
@@ -234,8 +244,9 @@ export function Vitals() {
             <div className="flex flex-wrap gap-2">
               {SYMPTOMS.map((id) => (
                 <Chip key={id} active={symptoms.includes(id)} onClick={() => toggleSymptom(id)}>
-                  {symptoms.includes(id) && <Check aria-hidden="true" />}
+                  <span aria-hidden="true">{SYMPTOM_EMOJI[id]}</span>
                   {t.symptoms[id]}
+                  {symptoms.includes(id) && <Check aria-hidden="true" />}
                 </Chip>
               ))}
             </div>
@@ -334,9 +345,10 @@ export function Vitals() {
                       </p>
                     )}
                     {v.symptoms.length > 0 && (
-                      <div className="mt-1.5 flex flex-wrap gap-1">
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {v.symptoms.map((sid) => (
                           <Badge key={sid} tone="sage">
+                            <span aria-hidden="true">{SYMPTOM_EMOJI[sid]}</span>
                             {t.symptoms[sid]}
                           </Badge>
                         ))}

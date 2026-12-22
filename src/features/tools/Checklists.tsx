@@ -93,8 +93,8 @@ export function Checklists() {
               aria-checked={active}
               onClick={() => setSelected(c.id)}
               className={cx(
-                'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-bold whitespace-nowrap transition active:scale-[0.97]',
-                active ? 'border-gold bg-gold-bright text-on-gold shadow-soft' : 'border-line bg-card text-ink hover:bg-gold-soft',
+                'inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-bold whitespace-nowrap transition active:scale-[0.97]',
+                active ? 'btn-clay border-transparent text-white' : 'border-line bg-card text-ink shadow-[var(--shadow-pill)] hover:bg-gold-soft/60',
               )}
             >
               {L(c.title)}
@@ -111,7 +111,7 @@ export function Checklists() {
             <span className="font-bold" aria-live="polite">
               {t.checklists.progress(done, total)}
             </span>
-            <span className="tabular text-muted">{pct}%</span>
+            <span className="tabular font-extrabold text-gold">{pct}%</span>
           </div>
           <div
             role="progressbar"
@@ -120,10 +120,10 @@ export function Checklists() {
             aria-valuemax={total}
             aria-valuenow={done}
             aria-valuetext={t.checklists.progress(done, total)}
-            className="h-2.5 overflow-hidden rounded-full bg-card-2"
+            className="h-3 overflow-hidden rounded-full bg-gold-soft"
           >
             <div
-              className={cx('h-full rounded-full transition-[width] duration-500', pct === 100 ? 'bg-sage' : 'bg-gold-bright')}
+              className={cx('h-full rounded-full transition-[width] duration-500', pct === 100 ? 'bg-emerald' : 'bg-gold-bright')}
               style={{ width: `${pct}%` }}
             />
           </div>

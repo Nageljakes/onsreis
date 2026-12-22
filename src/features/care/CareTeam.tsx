@@ -80,7 +80,7 @@ export function CareTeam() {
               {c.phone && (
                 <a
                   href={telHref(c.phone)}
-                  className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold-bright px-4 font-bold text-on-gold shadow-soft transition active:scale-[0.98]"
+                  className="btn-clay mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-bold transition active:scale-[0.97]"
                 >
                   <Phone aria-hidden="true" className="size-5 shrink-0" />
                   <span>

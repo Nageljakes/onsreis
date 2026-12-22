@@ -129,21 +129,21 @@ export function MythDeck() {
     return (
       <div className="space-y-4">
         <PetalConfetti fire={fire} />
-        <section className="card linen p-6 text-center">
+        <section className="card-blush rounded-[30px] p-6 text-center shadow-lift">
           <p className="text-5xl" aria-hidden="true">
-            {score >= 8 ? '🌻' : score >= 5 ? '🌼' : '🌱'}
+            {score >= 8 ? '🌸' : score >= 5 ? '🌼' : '🌱'}
           </p>
-          <h2 ref={doneRef} tabIndex={-1} className="mt-2 text-2xl font-semibold outline-none">
+          <h2 ref={doneRef} tabIndex={-1} className="mt-2 text-2xl font-extrabold outline-none">
             {L(C.roundDone)}
           </h2>
-          <p className="tabular mt-1 font-display text-4xl font-semibold text-gold">
+          <p className="metric-num mt-2 text-5xl">
             {score} / {deck.length}
           </p>
           <p className="mt-2 text-[0.95rem]">{L(msg)}</p>
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-3 text-sm font-semibold text-muted">
             {seenCount} / {MYTHS.length} {L(C.discovered)}
           </p>
-          <Button onClick={restart} className="mt-4" block>
+          <Button onClick={restart} className="mt-5" block>
             <RotateCcw aria-hidden="true" />
             {L(C.playAgain)}
           </Button>
@@ -158,32 +158,32 @@ export function MythDeck() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between text-sm font-bold text-muted">
-        <span className="tabular">
+        <span className="tabular rounded-full border border-line bg-card px-3 py-1 shadow-[var(--shadow-pill)]">
           {L(C.card)} {idx + 1} {L(C.of)} {deck.length}
         </span>
         <span className="tabular">
           {seenCount} / {MYTHS.length} {L(C.discovered)}
         </span>
       </div>
-      <div className="flex gap-1" aria-hidden="true">
+      <div className="flex gap-1.5" aria-hidden="true">
         {deck.map((m, i) => (
-          <span key={m.id} className={cx('h-1.5 flex-1 rounded-full', i < idx ? 'bg-gold' : i === idx ? 'bg-gold/50' : 'bg-card-2')} />
+          <span key={m.id} className={cx('h-2 flex-1 rounded-full transition-colors', i < idx ? 'bg-gold-bright' : i === idx ? 'bg-gold-bright/45' : 'bg-gold-soft')} />
         ))}
       </div>
 
-      <section key={card.id} className="card linen myth-card p-5" aria-labelledby={`claim-${card.id}`}>
+      <section key={card.id} className="card-blush myth-card rounded-[30px] p-6 shadow-lift" aria-labelledby={`claim-${card.id}`}>
         <p className="eyebrow">{L(C.mythOrFact)}</p>
         <p
           ref={claimRef}
           id={`claim-${card.id}`}
           tabIndex={-1}
-          className="mt-2 font-display text-[1.45rem] leading-snug font-semibold outline-none"
+          className="mt-2 font-display text-[1.45rem] leading-snug font-extrabold tracking-[-0.02em] outline-none"
         >
           “{L(card.claim)}”
         </p>
 
         {choice === null ? (
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             <Button variant="secondary" onClick={() => answer('myth')} className="min-h-14 text-lg">
               <XCircle aria-hidden="true" />
               {L(C.mythBtn)}
@@ -194,13 +194,13 @@ export function MythDeck() {
             </Button>
           </div>
         ) : (
-          <div className="myth-reveal mt-4 space-y-3">
-            <div className={cx('rounded-2xl p-4', right ? 'bg-sage-soft' : 'bg-gold-soft')}>
-              <h3 ref={resultRef} tabIndex={-1} className="flex items-center gap-2 text-lg font-semibold outline-none">
-                {right ? <CheckCircle2 className="size-5 text-sage" aria-hidden="true" /> : <XCircle className="size-5 text-gold" aria-hidden="true" />}
+          <div className="myth-reveal mt-5 space-y-3">
+            <div className={cx('rounded-[24px] p-4', right ? 'pill-safe' : 'border border-gold/25 bg-card')}>
+              <h3 ref={resultRef} tabIndex={-1} className="flex items-center gap-2 text-lg font-extrabold text-ink outline-none">
+                {right ? <CheckCircle2 className="size-5 text-emerald" aria-hidden="true" /> : <XCircle className="size-5 text-gold-bright" aria-hidden="true" />}
                 {L(right ? C.correct : C.notQuite)} {L(card.answer === 'myth' ? C.itsMyth : C.itsFact)}.
               </h3>
-              <p className="mt-1.5 text-[0.95rem] leading-snug">{L(card.explain)}</p>
+              <p className="mt-1.5 text-[0.95rem] leading-snug text-ink/90">{L(card.explain)}</p>
               <a
                 href={card.source.url}
                 target="_blank"

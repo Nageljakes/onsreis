@@ -49,16 +49,16 @@ export function CaffeineCounter({ open, onToggle }: { open: boolean; onToggle: (
       className="card linen group overflow-hidden"
     >
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gold-soft text-gold">
           <Coffee className="size-5" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-lg font-semibold leading-tight">{L(C.cafTitle)}</span>
-          <span className="tabular block text-sm text-muted">
+          <span className="block font-display text-lg leading-tight font-extrabold tracking-[-0.015em]">{L(C.cafTitle)}</span>
+          <span className="tabular block text-sm font-semibold text-muted">
             {total} / {CAFFEINE_LIMIT_MG} mg
           </span>
         </span>
-        <span aria-hidden="true" className="text-muted transition group-open:rotate-180">
+        <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-card-2 text-muted transition group-open:rotate-180">
           ▾
         </span>
       </summary>
@@ -75,29 +75,29 @@ export function CaffeineCounter({ open, onToggle }: { open: boolean; onToggle: (
               style={{ '--p': pct } as CSSProperties}
             />
             <span className="caf-ring-content" aria-hidden="true">
-              <span className="tabular block font-display text-2xl font-semibold leading-none">{total}</span>
-              <span className="block text-xs text-muted">mg</span>
+              <span className="tabular block font-display text-2xl leading-none font-extrabold text-gold-bright">{total}</span>
+              <span className="block text-xs font-bold text-muted">mg</span>
             </span>
           </div>
-          <p className={cx('min-w-0 flex-1 text-[0.95rem] font-semibold leading-snug', tone === 'full' && 'text-danger')}>{message}</p>
+          <p className={cx('min-w-0 flex-1 text-[0.95rem] leading-snug font-bold', tone === 'full' && 'text-danger')}>{message}</p>
         </div>
 
         <div>
           <p className="mb-2 text-sm font-bold text-muted">{L(C.cafAdd)}</p>
-          <ul className="grid grid-cols-2 gap-2">
+          <ul className="grid grid-cols-2 gap-2.5">
             {CAFFEINE_DRINKS.map((d) => (
               <li key={d.id}>
                 <button
                   type="button"
                   onClick={() => add(d.id)}
-                  className="flex min-h-16 w-full items-center gap-2 rounded-2xl border border-line bg-card px-3 py-2 text-left transition hover:bg-gold-soft active:scale-[0.97]"
+                  className="flex min-h-16 w-full items-center gap-2.5 rounded-[22px] border border-line bg-card px-3 py-2 text-left shadow-[var(--shadow-pill)] transition hover:bg-gold-soft/50 active:scale-[0.97]"
                 >
                   <span className="text-xl" aria-hidden="true">
                     {d.emoji}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold leading-tight">{L(d.name)}</span>
-                    <span className="tabular block text-xs text-muted">
+                    <span className="block text-sm leading-tight font-bold">{L(d.name)}</span>
+                    <span className="tabular block text-xs font-semibold text-gold">
                       {d.approx ? `≈ ${d.mg}` : `+${d.mg}`} mg
                     </span>
                   </span>
@@ -112,13 +112,13 @@ export function CaffeineCounter({ open, onToggle }: { open: boolean; onToggle: (
             <p className="text-sm text-muted">{L(C.cafNone)}</p>
           ) : (
             <>
-              <ul className="flex min-w-0 flex-1 flex-wrap gap-1" aria-label={L(C.cafTitle)}>
+              <ul className="flex min-w-0 flex-1 flex-wrap gap-1.5" aria-label={L(C.cafTitle)}>
                 {entries.map((e, idx) => {
                   const d = CAFFEINE_DRINKS.find((x) => x.id === e.id);
                   return (
-                    <li key={`${e.at}-${idx}`} className="rounded-full bg-card-2 px-2 py-0.5 text-sm" title={d ? L(d.name) : undefined}>
+                    <li key={`${e.at}-${idx}`} className="rounded-full border border-line bg-card px-2.5 py-0.5 text-sm shadow-[var(--shadow-pill)]" title={d ? L(d.name) : undefined}>
                       <span aria-hidden="true">{d?.emoji ?? '☕'}</span>
-                      <span className="sr-only">{d ? L(d.name) : ''}</span> <span className="tabular text-xs text-muted">{e.mg}</span>
+                      <span className="sr-only">{d ? L(d.name) : ''}</span> <span className="tabular text-xs font-bold text-muted">{e.mg}</span>
                     </li>
                   );
                 })}
@@ -126,7 +126,7 @@ export function CaffeineCounter({ open, onToggle }: { open: boolean; onToggle: (
               <button
                 type="button"
                 onClick={undo}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-card-2 px-3 text-sm font-bold transition hover:bg-gold-soft active:scale-[0.97]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-sm font-bold shadow-[var(--shadow-pill)] transition hover:bg-gold-soft active:scale-[0.97]"
               >
                 <Undo2 className="size-4" aria-hidden="true" />
                 {L(C.cafUndo)}

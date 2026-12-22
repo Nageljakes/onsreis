@@ -3,6 +3,7 @@ import { Lock, Sprout } from 'lucide-react';
 import { useSettings } from '../../state/SettingsContext';
 import { Button, Segmented, cx } from '../../components/ui';
 import { GrowingSunflower } from '../../components/art/GrowingSunflower';
+import { BloomieMascot } from '../../components/art/ClayArt';
 import { getStatus, isPlausible, isValidISODate, syncPregnancyDates, todayISO } from '../../lib/pregnancy';
 import { fmtDate } from '../../lib/format';
 import type { DatingMethod, Lang } from '../../types';
@@ -51,8 +52,11 @@ export function Onboarding() {
       </div>
 
       <div className="mt-2 flex flex-col items-center text-center">
-        <GrowingSunflower week={previewWeek} className="h-44 w-auto" title={t.today.yourSunflower} />
-        <h1 className="mt-2 text-3xl font-semibold">{t.onboarding.welcome}</h1>
+        <div className="relative flex items-end justify-center gap-2">
+          <GrowingSunflower week={previewWeek} className="h-40 w-auto" title={t.today.yourSunflower} />
+          <BloomieMascot variant="float" className="mb-2 w-24 drop-shadow-[0_12px_20px_rgb(255_77_121/0.22)]" />
+        </div>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.03em]">{t.onboarding.welcome}</h1>
         <p className="mt-2 max-w-sm text-muted">{t.onboarding.intro}</p>
       </div>
 

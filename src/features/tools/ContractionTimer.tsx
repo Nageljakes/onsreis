@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { BarChart3, History, Info, Trash2 } from 'lucide-react';
 import { SunflowerMark } from '../../components/art/GrowingSunflower';
+import { WaveformBars } from '../../components/art/ClayArt';
 import { Button, Card, CardTitle, EmptyState, IconButton, cx } from '../../components/ui';
+import { CalmBreathModal } from '../../components/ui/CalmBreathModal';
 import { clearStore, put, remove, uid } from '../../db/db';
 import { useCollection } from '../../db/hooks';
 import { fmtClock, fmtTime } from '../../lib/format';
@@ -35,6 +37,7 @@ export function ContractionTimer() {
   const { t, L, locale } = useSettings();
   const { items } = useCollection('contractions');
   const [active, setActive] = useState<number | null>(readActive);
+  const [calmOpen, setCalmOpen] = useState(false);
   const now = useNow(true, active ? 500 : 15_000);
 
   const stats = withStats(items);
@@ -74,57 +77,66 @@ export function ContractionTimer() {
     <div className="space-y-4">
       {pattern.reached && (
         <Banner tone="gold" role="alert" className="border-2 border-gold shadow-lift">
-          <p className="font-display text-lg font-semibold leading-snug">{t.contractions.pattern511}</p>
+          <p className="font-display text-lg leading-snug font-extrabold">{t.contractions.pattern511}</p>
           <EmergencyLinks tone="gold" />
         </Banner>
       )}
 
-      <Card className="flex flex-col items-center gap-4 py-6 text-center">
+      <Card tone="blush" className="flex flex-col items-center gap-5 py-7 text-center">
         <button
           type="button"
           onClick={toggle}
           aria-pressed={active !== null}
           className={cx(
-            'relative grid aspect-square place-items-center rounded-full border-4 transition active:scale-[0.97]',
-            active ? 'border-gold bg-gold-soft shadow-lift' : 'border-line bg-card-2 shadow-soft hover:border-gold',
+            'relative grid aspect-square place-items-center rounded-full border-4 transition active:scale-[0.96]',
+            active
+              ? 'border-gold-bright bg-card shadow-lift'
+              : 'border-white/90 bg-gradient-to-b from-white via-[#fff3f7] to-[#ffe4ec] shadow-lift hover:border-gold-bright/60 dark:border-white/15 dark:from-[#32242c] dark:to-[#241a20]',
           )}
-          style={{ width: 'min(64vw, 240px)' }}
+          style={{ width: 'min(64vw, 236px)' }}
         >
           <span className="flex flex-col items-center gap-2">
-            <SunflowerMark className={cx('w-[58%]', active ? 'motion-safe:animate-breathe' : 'opacity-90')} />
-            <span className="max-w-[80%] text-base font-bold leading-tight">{active ? t.contractions.stop : t.contractions.start}</span>
+            <SunflowerMark className={cx('w-[54%] drop-shadow-[0_6px_14px_rgb(255_77_121/0.25)]', active ? 'motion-safe:animate-breathe' : 'opacity-95')} />
+            <span className="max-w-[82%] text-base leading-tight font-extrabold text-ink">{active ? t.contractions.stop : t.contractions.start}</span>
           </span>
         </button>
 
         {active ? (
           <div>
             <p className="eyebrow">{L(TS.inProgress)}</p>
-            <p className="tabular font-display text-5xl font-semibold">
+            <p className="metric-num mt-1 text-5xl">
               {fmtClock(liveSec)}
             </p>
-            <p className="mt-1 text-lg text-sage motion-safe:animate-breathe" aria-live="polite">
+            <p className="mt-1.5 text-lg font-bold text-sage motion-safe:animate-breathe" aria-live="polite">
               {t.contractions.breathe}
             </p>
           </div>
         ) : (
           items.length === 0 && <p className="max-w-xs text-muted">{t.contractions.empty}</p>
         )}
+
+        <Button variant={active ? 'primary' : 'secondary'} onClick={() => setCalmOpen(true)}>
+          <WaveformBars active={active !== null} className={active ? 'text-white' : 'text-gold-bright'} />
+          {t.today.calmBreath}
+        </Button>
       </Card>
+
+      <CalmBreathModal open={calmOpen} onClose={() => setCalmOpen(false)} />
 
       <Card>
         <CardTitle icon={<BarChart3 />}>{L(TS.lastHour)}</CardTitle>
-        <dl className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-2xl bg-card-2 px-1 py-3">
+        <dl className="grid grid-cols-3 gap-2.5 text-center">
+          <div className="rounded-[22px] border border-line bg-card-2 px-1 py-3">
             <dt className="text-xs font-bold text-muted">{L(TS.contractions)}</dt>
-            <dd className="tabular font-display text-2xl font-semibold">{lastHour.length}</dd>
+            <dd className="metric-num mt-1 text-2xl">{lastHour.length}</dd>
           </div>
-          <div className="rounded-2xl bg-card-2 px-1 py-3">
+          <div className="rounded-[22px] border border-line bg-card-2 px-1 py-3">
             <dt className="text-xs font-bold text-muted">{t.contractions.avgDuration}</dt>
-            <dd className="tabular font-display text-2xl font-semibold">{avgDur === null ? '—' : fmtClock(avgDur)}</dd>
+            <dd className="mt-1 tabular font-display text-2xl font-extrabold">{avgDur === null ? '—' : fmtClock(avgDur)}</dd>
           </div>
-          <div className="rounded-2xl bg-card-2 px-1 py-3">
+          <div className="rounded-[22px] border border-line bg-card-2 px-1 py-3">
             <dt className="text-xs font-bold text-muted">{t.contractions.avgFrequency}</dt>
-            <dd className="tabular font-display text-2xl font-semibold">{avgFreq === null ? '—' : fmtClock(avgFreq)}</dd>
+            <dd className="mt-1 tabular font-display text-2xl font-extrabold">{avgFreq === null ? '—' : fmtClock(avgFreq)}</dd>
           </div>
         </dl>
         {lastHour.length > 0 && <p className="mt-3 text-sm text-muted">{t.contractions.progressing(lastHour.length)}</p>}

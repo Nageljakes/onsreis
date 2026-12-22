@@ -105,8 +105,8 @@ function applyTheme(theme: ThemePref) {
   // Keep the iOS status bar / theme-color in step with a pinned theme.
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
     const isDarkMeta = m.media.includes('dark');
-    if (theme === 'system') m.content = isDarkMeta ? '#1E1B18' : '#FFFDF7';
-    else m.content = theme === 'dark' ? '#1E1B18' : '#FFFDF7';
+    if (theme === 'system') m.content = isDarkMeta ? '#161316' : '#FFF5F8';
+    else m.content = theme === 'dark' ? '#161316' : '#FFF5F8';
   });
 }
 

@@ -210,8 +210,8 @@ function AppearanceCard() {
               aria-checked={active}
               onClick={() => update({ theme: o.v })}
               className={cx(
-                'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border px-2 text-center text-sm font-bold transition active:scale-[0.98] [&>svg]:size-6',
-                active ? 'border-gold bg-gold-soft text-ink' : 'border-line bg-card-2 text-muted',
+                'flex min-h-20 flex-col items-center justify-center gap-1 rounded-[22px] border px-2 text-center text-sm font-bold transition active:scale-[0.97] [&>svg]:size-6',
+                active ? 'border-gold-bright bg-gold-soft text-gold shadow-[var(--shadow-pill)]' : 'border-line bg-card-2 text-muted hover:text-ink',
               )}
             >
               {o.icon}

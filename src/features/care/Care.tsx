@@ -30,7 +30,7 @@ const S = {
 
 /** Shared look for call / WhatsApp / directions actions. */
 const ACTION =
-  'inline-flex min-h-12 max-w-full items-center gap-2 rounded-2xl px-4 py-2 text-left font-bold transition active:scale-[0.98] [&>svg]:size-5 [&>svg]:shrink-0';
+  'inline-flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 py-2 text-left text-sm font-bold transition active:scale-[0.97] [&>svg]:size-4 [&>svg]:shrink-0';
 
 function normalise(s: string): string {
   return s
@@ -255,7 +255,7 @@ function PhoneAction({ phone }: { phone: FacilityPhone }) {
 
   if (kind === 'whatsapp') {
     return (
-      <a href={whatsappHref(phone.label)} target="_blank" rel="noopener" className={cx(ACTION, 'bg-sage text-white')}>
+      <a href={whatsappHref(phone.label)} target="_blank" rel="noopener" className={cx(ACTION, 'btn-emerald')}>
         <MessageCircle aria-hidden="true" />
         <ActionText main={t.care.whatsapp} sub={[phone.label, note].filter(Boolean).join(' · ')} />
       </a>

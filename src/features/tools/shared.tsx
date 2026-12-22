@@ -63,8 +63,8 @@ export function useNow(active: boolean, ms = 1000): number {
 export function EmergencyLinks({ tone = 'danger' }: { tone?: 'danger' | 'gold' }) {
   const { L } = useSettings();
   const cls = cx(
-    'inline-flex min-h-12 items-center gap-2 rounded-2xl px-4 font-bold transition active:scale-[0.98] [&>svg]:size-5',
-    tone === 'danger' ? 'bg-danger text-canvas' : 'bg-ink text-canvas',
+    'inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold transition active:scale-[0.97] [&>svg]:size-4',
+    tone === 'danger' ? 'bg-danger text-white shadow-[0_8px_18px_-6px_rgb(190_18_60/0.4)]' : 'bg-ink text-canvas',
   );
   return (
     <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={L(TS.emergencyNumbers)}>
@@ -83,10 +83,10 @@ export function EmergencyLinks({ tone = 'danger' }: { tone?: 'danger' | 'gold' }
 type Tone = 'danger' | 'gold' | 'sage' | 'info';
 
 const TONES: Record<Tone, string> = {
-  danger: 'border-danger/40 bg-danger-soft text-danger',
-  gold: 'border-gold/50 bg-gold-soft text-ink',
-  sage: 'border-sage/40 bg-sage-soft text-ink',
-  info: 'border-line bg-card-2 text-ink',
+  danger: 'border-danger/30 bg-danger-soft text-danger',
+  gold: 'border-gold/30 bg-gold-soft text-ink',
+  sage: 'border-emerald/30 bg-sage-soft text-ink',
+  info: 'border-line bg-card text-ink shadow-[var(--shadow-pill)]',
 };
 
 export function Banner({
@@ -103,8 +103,8 @@ export function Banner({
   className?: string;
 }) {
   return (
-    <div role={role} className={cx('flex gap-3 rounded-2xl border p-4 text-[0.95rem] leading-snug', TONES[tone], className)}>
-      <span className={cx('mt-0.5 shrink-0 [&>svg]:size-5', tone === 'sage' ? 'text-sage' : tone === 'gold' ? 'text-gold' : tone === 'info' ? 'text-sage' : '')}>
+    <div role={role} className={cx('flex gap-3 rounded-[24px] border p-4 text-[0.95rem] leading-snug', TONES[tone], className)}>
+      <span className={cx('mt-0.5 shrink-0 [&>svg]:size-5', tone === 'sage' ? 'text-emerald' : tone === 'gold' ? 'text-gold' : tone === 'info' ? 'text-gold' : '')}>
         {icon ?? (tone === 'danger' || tone === 'gold' ? <AlertTriangle aria-hidden="true" /> : <Info aria-hidden="true" />)}
       </span>
       <div className="min-w-0 flex-1">{children}</div>

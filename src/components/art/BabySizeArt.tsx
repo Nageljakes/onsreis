@@ -1,11 +1,11 @@
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 import type { ArtKey } from '../../types';
 
 /* ------------------------------------------------------------------ */
 /*  Shared helpers                                                     */
 /* ------------------------------------------------------------------ */
 
-const SHADOW = '#362B22';
+const SHADOW = '#4A333D';
 const WHITE = '#FFFFFF';
 
 /** Round to one decimal so generated path strings stay compact. */
@@ -954,6 +954,9 @@ export const ART_KEYS: ArtKey[] = Object.keys(ART) as ArtKey[];
 
 export function BabySizeArt({ art, className, title }: { art: ArtKey; className?: string; title?: string }) {
   const draw = ART[art] ?? ART.pea;
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const glowId = `bs-glow-${uid}`;
+  const shadowId = `bs-sh-${uid}`;
   return (
     <svg
       viewBox="0 0 120 120"
@@ -964,7 +967,18 @@ export function BabySizeArt({ art, className, title }: { art: ArtKey; className?
       xmlns="http://www.w3.org/2000/svg"
     >
       {title ? <title>{title}</title> : null}
-      {draw()}
+      <defs>
+        <radialGradient id={glowId} cx="50%" cy="54%" r="50%">
+          <stop offset="0%" stopColor="#FF9EBB" stopOpacity="0.18" />
+          <stop offset="62%" stopColor="#FFE8EF" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#FFE8EF" stopOpacity="0" />
+        </radialGradient>
+        <filter id={shadowId} x="-15%" y="-15%" width="130%" height="140%">
+          <feDropShadow dx="0" dy="4" stdDeviation="3" floodColor="#D92659" floodOpacity="0.12" />
+        </filter>
+      </defs>
+      <circle cx={60} cy={64} r={50} fill={`url(#${glowId})`} />
+      <g filter={`url(#${shadowId})`}>{draw()}</g>
     </svg>
   );
 }

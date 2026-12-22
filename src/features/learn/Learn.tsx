@@ -75,42 +75,42 @@ function WeekGuide({ initialWeek, currentWeek, navigate }: { initialWeek: number
 
   return (
     <>
-      <Card className="relative overflow-hidden">
-        <BotanicalSprig className="pointer-events-none absolute -top-2 -right-3 h-24 w-auto opacity-25" />
+      <Card tone="blush" className="relative overflow-hidden">
+        <BotanicalSprig className="pointer-events-none absolute -top-1 -right-2 h-20 w-auto text-gold/25" />
         <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label={t.learn.prevWeek}
             disabled={week <= MIN_WEEK}
             onClick={() => go(week - 1)}
-            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-card-2 transition active:scale-95 disabled:opacity-35"
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-card shadow-[var(--shadow-pill)] transition active:scale-95 disabled:opacity-35"
           >
-            <ChevronLeft className="size-6" aria-hidden="true" />
+            <ChevronLeft className="size-5" aria-hidden="true" />
           </button>
           <div className="min-w-0 flex-1 text-center">
             <p className="eyebrow">{week === currentWeek ? t.today.thisWeek : t.common.trimesterN(week < 14 ? 1 : week < 28 ? 2 : 3)}</p>
-            <h2 className="font-display text-3xl font-semibold">{t.common.weekN(week)}</h2>
+            <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em]">{t.common.weekN(week)}</h2>
           </div>
           <button
             type="button"
             aria-label={t.learn.nextWeek}
             disabled={week >= MAX_WEEK}
             onClick={() => go(week + 1)}
-            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-card-2 transition active:scale-95 disabled:opacity-35"
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-card shadow-[var(--shadow-pill)] transition active:scale-95 disabled:opacity-35"
           >
-            <ChevronRight className="size-6" aria-hidden="true" />
+            <ChevronRight className="size-5" aria-hidden="true" />
           </button>
         </div>
 
         <div key={week} className="mt-4 flex items-center gap-4 animate-rise">
-          <div className="grid size-24 shrink-0 place-items-center rounded-2xl bg-card-2 p-2">
+          <div className="grid size-24 shrink-0 place-items-center rounded-[24px] border border-line bg-card p-2 shadow-[var(--shadow-pill)]">
             <BabySizeArt art={d.art} className="max-h-full w-auto max-w-full" title={L(d.size)} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm text-muted">{t.today.sizeOfShort}</p>
-            <p className="font-display text-xl leading-tight font-semibold">{L(d.size)}</p>
-            <p className="tabular mt-1 text-sm text-muted">
-              {fmtLength(d.lengthCm)} ({d.measure === 'crl' ? t.today.crl : t.today.ch}) · {fmtWeight(d.weightG, t.today.under1g)}
+            <p className="text-xs font-semibold text-muted">{t.today.sizeOfShort}</p>
+            <p className="font-display text-xl leading-tight font-extrabold">{L(d.size)}</p>
+            <p className="tabular mt-1 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-bold text-muted">
+              <span className="text-gold">{fmtLength(d.lengthCm)}</span> ({d.measure === 'crl' ? t.today.crl : t.today.ch}) · <span className="text-gold">{fmtWeight(d.weightG, t.today.under1g)}</span>
             </p>
           </div>
         </div>
@@ -121,15 +121,17 @@ function WeekGuide({ initialWeek, currentWeek, navigate }: { initialWeek: number
         )}
       </Card>
 
-      {sections.map((s) => (
-        <Card key={`${week}-${s.key}`} as="article" className="animate-rise">
-          <div className="mb-2 flex items-center gap-2">
-            <span className={cx('grid size-8 place-items-center rounded-xl [&>svg]:size-[18px]', s.tone)}>{s.icon}</span>
-            <h3 className="text-lg font-semibold">{s.title}</h3>
-          </div>
-          <p className="leading-relaxed">{s.body}</p>
-        </Card>
-      ))}
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        {sections.map((s) => (
+          <Card key={`${week}-${s.key}`} as="article" className="animate-rise">
+            <div className="mb-2.5 flex items-center gap-2.5">
+              <span className={cx('grid size-9 place-items-center rounded-2xl [&>svg]:size-[18px]', s.tone)}>{s.icon}</span>
+              <h3 className="text-[1.05rem] font-extrabold tracking-[-0.015em]">{s.title}</h3>
+            </div>
+            <p className="text-[0.95rem] leading-relaxed">{s.body}</p>
+          </Card>
+        ))}
+      </div>
 
       {d.research && d.research.length > 0 && (
         <Card>
@@ -276,12 +278,12 @@ export function RedFlagsCard() {
             </li>
           ))}
         </ul>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <a href="tel:112" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-danger font-bold text-white active:scale-[0.98]">
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <a href="tel:112" className="btn-clay flex min-h-12 items-center justify-center gap-2 rounded-full font-bold active:scale-[0.97]">
             <Phone className="size-5" aria-hidden="true" />
             112
           </a>
-          <a href="tel:10177" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-danger-soft font-bold text-danger active:scale-[0.98]">
+          <a href="tel:10177" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-danger/25 bg-danger-soft font-bold text-danger active:scale-[0.97]">
             <Phone className="size-5" aria-hidden="true" />
             10177
           </a>
