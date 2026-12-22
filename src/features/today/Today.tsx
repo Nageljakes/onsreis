@@ -16,6 +16,7 @@ import { getWeek } from '../../data/weeksData';
 import { ENCOURAGEMENTS, SUPPLEMENTS } from '../../data/content';
 import type { Tab } from '../../lib/router';
 import type { DailyLog, SupplementId } from '../../types';
+import { GardenTeaser } from '../tools/garden/GardenTeaser';
 
 type Nav = (tab: Tab, sub?: string) => void;
 type JourneyView = 'baby' | 'mother';
@@ -70,6 +71,7 @@ export function Today({ navigate }: { navigate: Nav }) {
         </>
       )}
 
+      <GardenTeaser navigate={navigate} />
       <DailyCare />
       <Encouragement />
 
@@ -216,10 +218,16 @@ function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; na
     if (currentWeek != null) setWeek(currentWeek);
   }, [currentWeek]);
 
-  // Gently keep the active week pill centered in the horizontal strip.
+  // Gently keep the active week pill centred in the horizontal strip. Only the
+  // strip scrolls (never the page), so dragging the slider can't yank the view.
   useEffect(() => {
-    const el = stripRef.current?.querySelector<HTMLButtonElement>(`[data-week="${week}"]`);
-    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    const strip = stripRef.current;
+    const el = strip?.querySelector<HTMLButtonElement>(`[data-week="${week}"]`);
+    if (!strip || !el) return;
+    const left =
+      strip.scrollLeft + (el.getBoundingClientRect().left - strip.getBoundingClientRect().left) - (strip.clientWidth - el.offsetWidth) / 2;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' });
   }, [week]);
 
   const data = getWeek(week);
@@ -231,7 +239,7 @@ function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; na
 
   return (
     <Card>
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-3 flex min-h-10 items-center gap-2">
         <span className="eyebrow flex-1">{previewing || currentWeek == null ? t.today.previewing(week) : t.common.weekN(week)}</span>
         {previewing && (
           <Chip onClick={() => setWeek(currentWeek!)}>
@@ -268,6 +276,32 @@ function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; na
         })}
       </div>
 
+      {/* Range scrubber — sits above the variable-height content so the
+          thumb never moves under the finger while dragging. */}
+      <div className="mb-4">
+        <label htmlFor={sliderId} className="label flex justify-between">
+          <span>{t.today.previewWeek}</span>
+          <span className="tabular font-extrabold text-gold-bright">{week}</span>
+        </label>
+        <input
+          id={sliderId}
+          type="range"
+          min={MIN_WEEK}
+          max={MAX_WEEK}
+          step={1}
+          value={week}
+          onChange={(e) => setWeek(Number(e.target.value))}
+          className="scrubber w-full"
+          style={{ ['--fill' as string]: fill }}
+          aria-valuetext={`${t.common.weekN(week)} — ${L(data.size)}`}
+        />
+        <div className="mt-0.5 flex justify-between text-[0.6875rem] font-semibold text-muted tabular" aria-hidden="true">
+          <span>4</span>
+          <span>13</span>
+          <span>27</span>
+          <span>40</span>
+        </div>
+      </div>
       {/* Mother | Baby Segmented Toggle */}
       <Segmented<JourneyView>
         label={t.today.thisWeek}
@@ -294,7 +328,7 @@ function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; na
             </figure>
             <figure className="flex min-w-0 flex-col items-center rounded-[24px] border border-line bg-sage-soft/75 p-3 text-center shadow-[inset_0_1px_0_rgb(255_255_255/0.6)]">
               <div className="grid h-28 w-full place-items-center">
-                <GrowingSunflower week={week} className="max-h-full w-auto" title={stageName} />
+                <GrowingSunflower week={week} className="h-full w-full" title={stageName} />
               </div>
               <figcaption className="mt-1.5">
                 <span className="block text-[0.7rem] font-semibold text-muted">{t.today.yourSunflower}</span>
@@ -361,31 +395,6 @@ function DualTracker({ currentWeek, navigate }: { currentWeek: number | null; na
         </div>
       )}
 
-      {/* Range scrubber */}
-      <div className="mt-4">
-        <label htmlFor={sliderId} className="label flex justify-between">
-          <span>{t.today.previewWeek}</span>
-          <span className="tabular font-extrabold text-gold-bright">{week}</span>
-        </label>
-        <input
-          id={sliderId}
-          type="range"
-          min={MIN_WEEK}
-          max={MAX_WEEK}
-          step={1}
-          value={week}
-          onChange={(e) => setWeek(Number(e.target.value))}
-          className="scrubber w-full"
-          style={{ ['--fill' as string]: fill }}
-          aria-valuetext={`${t.common.weekN(week)} — ${L(data.size)}`}
-        />
-        <div className="mt-0.5 flex justify-between text-[0.6875rem] font-semibold text-muted tabular" aria-hidden="true">
-          <span>4</span>
-          <span>13</span>
-          <span>27</span>
-          <span>40</span>
-        </div>
-      </div>
     </Card>
   );
 }

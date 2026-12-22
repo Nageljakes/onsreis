@@ -163,7 +163,7 @@
   }
   100% {
     transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 360deg));
-    opacity: 0.92;
+    opacity: 0;
   }
 }
 @keyframes scanner-sweep {
@@ -513,7 +513,7 @@
   /* Falling blossom confetti petals */
   .petal {
     position: fixed;
-    top: 0;
+    top: -28px;
     width: 14px;
     height: 22px;
     border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
@@ -522,10 +522,13 @@
     z-index: 60;
     display: none;
   }
+  .petal-golden {
+    background: linear-gradient(160deg, #ffe58a, #ffb300);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .petal {
       display: block;
-      animation: petal-fall var(--dur, 2.6s) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+      animation: petal-fall var(--dur, 2.6s) cubic-bezier(0.25, 0.6, 0.4, 1) both;
     }
   }
 }
@@ -698,4 +701,64 @@ progress.caf-ring {
   background: radial-gradient(circle at 50% 42%, rgb(255 77 121 / 0.28) 0%, rgb(28 15 22 / 0.78) 65%, rgb(16 10 14 / 0.9) 100%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* ---------------- Sunflower garden mini-game ---------------- */
+.card-sunny {
+  border-radius: 28px;
+  border: 1px solid light-dark(#f8e7c4, #3a2f22);
+  background:
+    radial-gradient(120% 80% at 85% 0%, light-dark(rgb(255 214 102 / 0.38), rgb(255 194 26 / 0.12)) 0%, transparent 60%),
+    linear-gradient(180deg, light-dark(#fffaf0, #221c16) 0%, light-dark(#fff1f5, #1d1619) 100%);
+  box-shadow: var(--shadow-soft);
+}
+.garden-glow {
+  background: radial-gradient(closest-side, rgb(255 194 26 / 0.28) 0%, rgb(255 194 26 / 0.08) 62%, rgb(255 194 26 / 0) 100%);
+}
+.garden-sun-on svg {
+  filter: drop-shadow(0 0 10px rgb(255 179 0 / 0.65));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden-twinkle {
+    animation: garden-twinkle 2.4s ease-in-out infinite;
+  }
+  .garden-rays {
+    animation: garden-rays 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .garden-envelope {
+    animation: garden-wiggle 5s ease-in-out 1.2s infinite;
+  }
+  .garden-unfold {
+    animation: garden-unfold 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .garden-pop {
+    animation: garden-pop 380ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+  .garden-visitor {
+    animation: mascot-bob 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@keyframes garden-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes garden-rays {
+  from { transform: rotate(-25deg) scale(0.85); }
+  to { transform: rotate(0deg) scale(1); }
+}
+@keyframes garden-wiggle {
+  0%, 86%, 100% { transform: rotate(0deg); }
+  89% { transform: rotate(-6deg); }
+  92% { transform: rotate(5deg); }
+  95% { transform: rotate(-3deg); }
+}
+@keyframes garden-unfold {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes garden-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
 }

@@ -3,6 +3,7 @@ import { Volume2, VolumeX, X } from 'lucide-react';
 import { BloomieMascot } from '../art/ClayArt';
 import { useSettings } from '../../state/SettingsContext';
 import type { L10n } from '../../types';
+import { markGardenTask } from '../../features/tools/garden/useGarden';
 
 const COPY = {
   title: { en: 'Calm breath', af: 'Rustige asem' },
@@ -114,8 +115,11 @@ export function CalmBreathModal({ open, onClose }: { open: boolean; onClose: () 
     };
     tick();
     const idTimer = window.setInterval(tick, 250);
+    // One full breath cycle counts as the garden's "calm breeze" task.
+    const breeze = window.setTimeout(() => markGardenTask('breeze'), cycleMs);
     return () => {
       window.clearInterval(idTimer);
+      window.clearTimeout(breeze);
       stopAudio();
     };
   }, [open]);

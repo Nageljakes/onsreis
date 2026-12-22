@@ -1,8 +1,8 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useState, type CSSProperties } from 'react';
 
-/** Golden sunflower petals drifting down the screen. Respects prefers-reduced-motion (via CSS). */
-export function PetalConfetti({ fire }: { fire: number }) {
+/** Sunflower petals drifting down the screen. Respects prefers-reduced-motion (via CSS). */
+export function PetalConfetti({ fire, tone = 'rose' }: { fire: number; tone?: 'rose' | 'golden' }) {
   const [bursts, setBursts] = useState<number[]>([]);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function PetalConfetti({ fire }: { fire: number }) {
           return (
             <span
               key={`${b}-${i}`}
-              className="petal"
+              className={tone === 'golden' ? 'petal petal-golden' : 'petal'}
               style={
                 {
                   left: `${rnd(1) * 100}vw`,

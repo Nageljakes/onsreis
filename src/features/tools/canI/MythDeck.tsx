@@ -5,6 +5,7 @@ import { PetalConfetti } from '../../../components/ui/PetalConfetti';
 import { useSettings } from '../../../state/SettingsContext';
 import { MYTHS, type Myth } from '../../../data/mythsData';
 import { C } from './strings';
+import { markGardenTask } from '../garden/useGarden';
 
 const ROUND = 10;
 const SEEN_KEY = 'sunbloom-myths-seen-v1';
@@ -68,6 +69,7 @@ export function MythDeck() {
   const answer = (c: 'myth' | 'fact') => {
     if (choice || !card) return;
     setChoice(c);
+    markGardenTask('myth');
     const right = c === card.answer;
     if (right) {
       setScore((s) => s + 1);

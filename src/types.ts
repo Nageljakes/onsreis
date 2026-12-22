@@ -110,6 +110,20 @@ export interface DailyLog {
   supplements: Record<SupplementId, boolean>;
   /** Caffeine drinks logged today (mg per entry, epoch ms). Optional so older backups still load. */
   caffeine?: { id: string; mg: number; at: number }[];
+  /** Sunflower garden mini-game state for this day. Optional so older backups still load. */
+  garden?: GardenDay;
+}
+
+export type GardenTaskId = 'water' | 'feed' | 'sun' | 'breeze' | 'read' | 'myth' | 'feel';
+export type GardenTreatKind = 'note' | 'fact' | 'visitor';
+
+export interface GardenDay {
+  /** Tasks ticked by in-app actions or taps (water/feed/feel are also derived from logs). */
+  done?: GardenTaskId[];
+  /** Set the first time the app is opened on this day. */
+  visited?: boolean;
+  /** The daily treat once it has been unwrapped. */
+  treat?: { kind: GardenTreatKind; id: string };
 }
 
 export type SupplementId = 'folic' | 'iron' | 'calcium' | 'vitd';

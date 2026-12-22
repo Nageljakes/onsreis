@@ -9,12 +9,16 @@ import { Checklists } from './Checklists';
 import { ContractionTimer } from './ContractionTimer';
 import { KickCounter } from './KickCounter';
 import { Vitals } from './Vitals';
+import { Garden } from './garden/Garden';
+import { GrowingSunflower } from '../../components/art/GrowingSunflower';
+import { getStatus } from '../../lib/pregnancy';
 
-type ToolId = 'canI' | 'vitals' | 'kicks' | 'contractions' | 'appointments' | 'checklists';
-const TOOL_IDS: ToolId[] = ['canI', 'vitals', 'kicks', 'contractions', 'appointments', 'checklists'];
+type ToolId = 'garden' | 'canI' | 'vitals' | 'kicks' | 'contractions' | 'appointments' | 'checklists';
+const TOOL_IDS: ToolId[] = ['garden', 'canI', 'vitals', 'kicks', 'contractions', 'appointments', 'checklists'];
 const GRID_IDS: ToolId[] = ['vitals', 'kicks', 'contractions', 'appointments'];
 
 const CLAY_ICONS: Record<ToolId, ClayIconName> = {
+  garden: 'blossom',
   canI: 'scanner',
   vitals: 'vitals',
   kicks: 'footprint',
@@ -26,9 +30,14 @@ const CLAY_ICONS: Record<ToolId, ClayIconName> = {
 const isTool = (s: string | undefined): s is ToolId => !!s && (TOOL_IDS as string[]).includes(s);
 
 export function Tools({ sub, navigate }: { sub?: string; navigate: (tab: Tab, sub?: string) => void }) {
-  const { t, L } = useSettings();
+  const { t, L, settings } = useSettings();
+  const status = getStatus(settings);
 
   const meta: Record<ToolId, { title: string; desc: string }> = {
+    garden: {
+      title: L({ en: 'My Sunflower', af: 'My Sonneblom' }),
+      desc: L({ en: 'Grow it with baby, care for it daily & find a little treat', af: "Laat dit saam met baba groei, versorg dit daagliks en vind 'n klein verrassing" }),
+    },
     canI: { title: t.tools.canI, desc: t.tools.canIDesc },
     vitals: { title: t.tools.vitals, desc: t.tools.vitalsDesc },
     kicks: { title: t.tools.kicks, desc: t.tools.kicksDesc },
@@ -49,6 +58,7 @@ export function Tools({ sub, navigate }: { sub?: string; navigate: (tab: Tab, su
             <h1 className="text-[1.6rem] font-extrabold tracking-[-0.03em]">{meta[sub].title}</h1>
           </div>
         </div>
+        {sub === 'garden' && <Garden navigate={navigate} />}
         {sub === 'canI' && <CanI />}
         {sub === 'vitals' && <Vitals />}
         {sub === 'kicks' && <KickCounter />}
@@ -65,6 +75,33 @@ export function Tools({ sub, navigate }: { sub?: string; navigate: (tab: Tab, su
 
       {/* Asymmetric Soft Bento Grid */}
       <div className="space-y-3.5">
+        {/* Featured card: the sunflower garden mini-game */}
+        <button
+          type="button"
+          onClick={() => navigate('tools', 'garden')}
+          className="card-sunny group flex w-full items-center gap-4 p-4 text-left transition hover:shadow-lift active:scale-[0.98] sm:p-5"
+        >
+          <span className="grid h-24 w-20 shrink-0 place-items-center rounded-[22px] bg-card/80 p-1.5 shadow-[var(--shadow-pill)]">
+            <GrowingSunflower
+              week={status ? Math.min(40, Math.max(4, status.week + status.day / 7)) : 4}
+              variant="golden"
+              showSun={false}
+              className="h-full w-full"
+              title={meta.garden.title}
+            />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.7rem] font-bold text-gold">
+              🌻 {L({ en: 'Mini-game', af: 'Minispeletjie' })}
+            </span>
+            <span className="block font-display text-xl leading-tight font-extrabold tracking-[-0.02em] text-ink">{meta.garden.title}</span>
+            <span className="mt-1 block text-sm text-muted">{meta.garden.desc}</span>
+          </span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-gold-bright shadow-[var(--shadow-pill)] transition group-hover:translate-x-0.5">
+            <ChevronRight className="size-5" aria-hidden="true" />
+          </span>
+        </button>
+
         {/* Hero featured card: Can I…? safety scanner with peeking mascot */}
         <div className="relative mt-6">
           <BloomieMascot

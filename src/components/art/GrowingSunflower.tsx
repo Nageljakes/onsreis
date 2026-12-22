@@ -1,4 +1,4 @@
-import { useId, type ReactElement } from 'react';
+import { useId, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 export type SunflowerStage = 'seed' | 'sprout' | 'stalk' | 'bud' | 'bloom';
 
@@ -84,7 +84,7 @@ function ClayPetals({
 function ClayDisc({ cx, cy, radius, fill }: { cx: number; cy: number; radius: number; fill: string }) {
   return (
     <g>
-      <circle cx={cx} cy={cy + 2} r={radius} fill="#D92659" fillOpacity={0.2} />
+      <circle cx={cx} cy={cy + 2} r={radius} style={{ fill: 'var(--sf-shadow, #D92659)' }} fillOpacity={0.2} />
       <circle cx={cx} cy={cy} r={radius} fill={fill} />
       <ellipse
         cx={cx - radius * 0.3}
@@ -266,7 +266,7 @@ function BloomStage({ t, soilId, petalId, innerId, discId }: { t: number; soilId
       <Stem height={h} lean={lean} />
       {leaves}
       <g transform={`translate(${r(cx)} ${r(cy)}) scale(${r(scale * 100) / 100}) translate(${r(-cx)} ${r(-cy)})`}>
-        <circle cx={cx} cy={cy} r={52} fill="#FF7AA0" fillOpacity={0.14} />
+        <circle cx={cx} cy={cy} r={48} style={{ fill: 'var(--sf-glow, #FF7AA0)' }} fillOpacity={0.14} />
         <ClayPetals cx={cx} cy={cy} n={10} inner={14} outer={44} width={14} fill={`url(#${petalId})`} offset={18} />
         <ClayPetals cx={cx} cy={cy} n={10} inner={12} outer={36} width={11.5} fill={`url(#${innerId})`} />
         <ClayDisc cx={cx} cy={cy} radius={18} fill={`url(#${discId})`} />
@@ -275,9 +275,53 @@ function BloomStage({ t, soilId, petalId, innerId, discId }: { t: number; soilId
   );
 }
 
-export function GrowingSunflower({ week, className, title }: { week: number; className?: string; title?: string }) {
-  const stage = stageForWeek(week);
+type SunflowerVariant = 'rose' | 'golden';
+
+const PALETTES: Record<
+  SunflowerVariant,
+  { petal: [string, string, string]; inner: [string, string, string]; disc: [string, string, string]; shadow: string; glow: string; halo: string }
+> = {
+  rose: {
+    petal: ['#FF88A8', '#FF4D79', '#DC295B'],
+    inner: ['#FFD2DD', '#FFA0BC', '#F45B84'],
+    disc: ['#FFF5BE', '#FFD166', '#F59E0B'],
+    shadow: '#D92659',
+    glow: '#FF7AA0',
+    halo: '#FF7AA0',
+  },
+  golden: {
+    petal: ['#FFE58A', '#FFC21A', '#EE9200'],
+    inner: ['#FFF4C2', '#FFD95A', '#F5AE00'],
+    disc: ['#E2AA6E', '#A8652F', '#6E3D1B'],
+    shadow: '#7A4300',
+    glow: '#FFC21A',
+    halo: '#FFB300',
+  },
+};
+
+/**
+ * Pregnancy-linked growing flower. `week` may be fractional (e.g. week + day / 7)
+ * so growth within a stage moves a little every day.
+ */
+export function GrowingSunflower({
+  week,
+  className,
+  title,
+  variant = 'rose',
+  showSun = true,
+  extras,
+}: {
+  week: number;
+  className?: string;
+  title?: string;
+  variant?: SunflowerVariant;
+  showSun?: boolean;
+  /** Extra SVG content drawn on top of the plant (viewBox 0 -30 200 270). */
+  extras?: ReactNode;
+}) {
+  const stage = stageForWeek(Math.floor(week));
   const t = stageProgress(week, stage);
+  const pal = PALETTES[variant];
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const petalId = `gf-p-${uid}`;
   const innerId = `gf-i-${uid}`;
@@ -286,23 +330,29 @@ export function GrowingSunflower({ week, className, title }: { week: number; cla
   const haloId = `gf-h-${uid}`;
 
   return (
-    <svg viewBox="0 0 200 240" className={className} role="img" aria-labelledby={`${uid}-t`}>
+    <svg
+      viewBox="0 -30 200 270"
+      className={className}
+      role="img"
+      aria-labelledby={`${uid}-t`}
+      style={{ '--sf-shadow': pal.shadow, '--sf-glow': pal.glow } as CSSProperties}
+    >
       <title id={`${uid}-t`}>{title ?? `Sunbloom — ${stage}`}</title>
       <defs>
         <linearGradient id={petalId} x1="25%" y1="0%" x2="75%" y2="100%">
-          <stop offset="0%" stopColor="#FF88A8" />
-          <stop offset="50%" stopColor="#FF4D79" />
-          <stop offset="100%" stopColor="#DC295B" />
+          <stop offset="0%" stopColor={pal.petal[0]} />
+          <stop offset="50%" stopColor={pal.petal[1]} />
+          <stop offset="100%" stopColor={pal.petal[2]} />
         </linearGradient>
         <linearGradient id={innerId} x1="20%" y1="0%" x2="80%" y2="100%">
-          <stop offset="0%" stopColor="#FFD2DD" />
-          <stop offset="60%" stopColor="#FFA0BC" />
-          <stop offset="100%" stopColor="#F45B84" />
+          <stop offset="0%" stopColor={pal.inner[0]} />
+          <stop offset="60%" stopColor={pal.inner[1]} />
+          <stop offset="100%" stopColor={pal.inner[2]} />
         </linearGradient>
         <radialGradient id={discId} cx="35%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#FFF5BE" />
-          <stop offset="55%" stopColor="#FFD166" />
-          <stop offset="100%" stopColor="#F59E0B" />
+          <stop offset="0%" stopColor={pal.disc[0]} />
+          <stop offset="55%" stopColor={pal.disc[1]} />
+          <stop offset="100%" stopColor={pal.disc[2]} />
         </radialGradient>
         <linearGradient id={soilId} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#B8878E" />
@@ -310,12 +360,16 @@ export function GrowingSunflower({ week, className, title }: { week: number; cla
         </linearGradient>
         <radialGradient id={haloId} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#FFD166" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#FF7AA0" stopOpacity="0" />
+          <stop offset="100%" stopColor={pal.halo} stopOpacity="0" />
         </radialGradient>
       </defs>
-      {/* Warm subsurface sun glow */}
-      <circle cx={154} cy={40} r={26} fill={`url(#${haloId})`} />
-      <circle cx={154} cy={40} r={10} fill="#FFD166" fillOpacity={0.62} />
+      {showSun && (
+        <>
+          {/* Warm subsurface sun glow */}
+          <circle cx={154} cy={40} r={26} fill={`url(#${haloId})`} />
+          <circle cx={154} cy={40} r={10} fill="#FFD166" fillOpacity={0.62} />
+        </>
+      )}
       <g className="animate-sway" style={{ transformBox: 'view-box', transformOrigin: `${CX}px ${GROUND}px` }}>
         {stage === 'seed' && <SeedStage t={t} soilId={soilId} discId={discId} />}
         {stage === 'sprout' && <SproutStage t={t} soilId={soilId} />}
@@ -323,6 +377,7 @@ export function GrowingSunflower({ week, className, title }: { week: number; cla
         {stage === 'bud' && <BudStage t={t} soilId={soilId} petalId={petalId} innerId={innerId} discId={discId} />}
         {stage === 'bloom' && <BloomStage t={t} soilId={soilId} petalId={petalId} innerId={innerId} discId={discId} />}
       </g>
+      {extras}
     </svg>
   );
 }

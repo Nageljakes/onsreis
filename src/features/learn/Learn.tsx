@@ -11,6 +11,7 @@ import { getStatus, MAX_WEEK, MIN_WEEK } from '../../lib/pregnancy';
 import { fmtLength, fmtWeight } from '../../lib/format';
 import type { Tab } from '../../lib/router';
 import type { ResearchId, Trimester } from '../../types';
+import { markGardenTask } from '../tools/garden/useGarden';
 
 type Nav = (tab: Tab, sub?: string) => void;
 type View = 'week' | 'library' | 'redflags';
@@ -59,6 +60,10 @@ function WeekGuide({ initialWeek, currentWeek, navigate }: { initialWeek: number
   const { t, L } = useSettings();
   const [week, setWeek] = useState(initialWeek);
   useEffect(() => setWeek(initialWeek), [initialWeek]);
+  // Reading the current week's guide ticks the garden's "read" task.
+  useEffect(() => {
+    if (currentWeek != null && week === currentWeek) markGardenTask('read');
+  }, [week, currentWeek]);
   const d = getWeek(week);
 
   const go = (w: number) => {
